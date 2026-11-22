@@ -10,7 +10,6 @@ import (
 	"gopkg.in/yaml.v3"
 
 	_ "embed"
-	"errors"
 )
 
 type Config struct {
@@ -24,43 +23,19 @@ type DynamicLogger struct {
 	configPath string
 }
 
-//go:embed logger.yaml
-var configFile string
-
-func fileExists(path string) (bool, error) {
-	_, err := os.Stat(path)
-	if err == nil {
-		return true, nil
-	}
-	if errors.Is(err, os.ErrNotExist) {
-		return false, nil
-	}
-	return false, err // Autre erreur (ex: permission refusée)
-}
-
-func init() {
-	// fichier exist ?
-	if exist, err := fileExists("./logger.yaml"); !exist && err == nil {
-		msg, _ := os.Getwd()
-		fmt.Fprintf(os.Stderr, "Creation du fichier %s/%s \n", msg, "./logger.yaml")
-		os.WriteFile("./logger.yaml", []byte(configFile), 0644)
-	}
-	Init("./logger.yaml")
-}
+var configAsGlobalVar *DynamicLogger = nil
 
 // Init initialise le logger global slog et lance la surveillance du fichier
 func Init(configPath string) (*DynamicLogger, error) {
-
 	dl := &DynamicLogger{
 		levelVar:   new(slog.LevelVar),
 		configPath: configPath,
 	}
+	configAsGlobalVar = dl
 
 	// Chargement initial
 	if err := dl.reload(); err != nil {
-		msg, _ := os.Getwd()
-		msg = fmt.Sprintf("Current wd: %s - erreur chargement config logger: %w", msg, err)
-		return nil, fmt.Errorf("%s", msg)
+		return nil, fmt.Errorf("erreur chargement config logger: %w", err)
 	}
 
 	// Démarrage du watcher en arrière-plan
@@ -69,20 +44,48 @@ func Init(configPath string) (*DynamicLogger, error) {
 	return dl, nil
 }
 
+func SetLevel(newLevel slog.Level) error {
+	if configAsGlobalVar != nil {
+		fmt.Fprintf(os.Stderr, "==> Update logger level to: %d\n", newLevel.Level())
+		return configAsGlobalVar.reloadWithLevel(&newLevel)
+	}
+	fmt.Fprintf(os.Stderr, "==> UNABLE to update logger level to: %d\n", newLevel.Level())
+	return nil
+}
+
 // reload lit le fichier YAML et met à jour le logger
 func (dl *DynamicLogger) reload() error {
-	data, err := os.ReadFile(dl.configPath)
+	return dl.reloadWithLevel(nil)
+}
+
+// reload lit le fichier YAML et met à jour le logger
+func (dl *DynamicLogger) reloadWithLevel(newLevel *slog.Level) error {
+	handler, err := getHandler(dl, newLevel)
 	if err != nil {
 		return err
 	}
 
+	// Définit ce logger comme le logger par défaut de toute l'application
+	slog.SetDefault(slog.New(handler))
+	return nil
+}
+
+func getHandler(dl *DynamicLogger, newLevel *slog.Level) (slog.Handler, error) {
+	data, err := os.ReadFile(dl.configPath)
+	if err != nil {
+		return nil, err
+	}
+
 	var cfg Config
 	if err := yaml.Unmarshal(data, &cfg); err != nil {
-		return err
+		return nil, err
 	}
 
 	// 1. Mise à jour dynamique et thread-safe du niveau de log
 	dl.levelVar.Set(parseLevel(cfg.Level))
+	if newLevel != nil {
+		dl.levelVar.Set(*newLevel)
+	}
 
 	// 2. Configuration des options du handler
 	opts := &slog.HandlerOptions{
@@ -124,10 +127,7 @@ func (dl *DynamicLogger) reload() error {
 	} else {
 		handler = slog.NewTextHandler(os.Stdout, opts)
 	}
-
-	// Définit ce logger comme le logger par défaut de toute l'application
-	slog.SetDefault(slog.New(handler))
-	return nil
+	return handler, nil
 }
 
 // watchConfig écoute les événements du système de fichiers (comme Logback scan="true")

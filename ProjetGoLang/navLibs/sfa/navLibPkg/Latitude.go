@@ -5,9 +5,14 @@ import (
 	"log/slog"
 	"math"
 	"regexp"
-	_ "sfa/navLibs/internal/logger"
 	"strings"
+
+	log "sfaLogger/sfa/logger"
+
+	srv "navLib/internal/service"
 )
+
+var logger slog.Logger = log.LoggerFactoryGetLogger("Latitude", slog.LevelInfo)
 
 // Contrat d'entrée : ce que VOTRE package exige pour fonctionner
 type ILatitude interface {
@@ -15,27 +20,31 @@ type ILatitude interface {
 }
 
 type sensLat struct { // unexported type users can't construct their own.
-	sens
+	Sens
 }
 
 var (
-	N sensLat = sensLat{sens: Nord}
+	N sensLat = sensLat{Sens: srv.Nord}
 )
 
 type Latitude struct {
-	_val angle
+	_val srv.Angle
 	sensLat
+}
+
+func (this *Latitude) GetAngle() srv.Angle {
+	return this._val
 }
 
 func (this *Latitude) AsDeg() float64 {
 	var retour float64 = 0.0
-	retour = this.sensLat.value() * this._val.asDeg()
+	retour = this.sensLat.Value() * this._val.AsDeg()
 	return retour
 }
 
 func (this *Latitude) asSec() float64 {
 	var retour float64 = 0.0
-	retour = this.sensLat.value() * this._val.asSec()
+	retour = this.sensLat.Value() * this._val.AsSec()
 	return retour
 }
 
@@ -53,7 +62,7 @@ func (this Latitude) String() string {
 
 func NewLatitude() Latitude {
 	var retour Latitude = Latitude{
-		_val:    newAngle(0),
+		_val:    srv.NewAngle(0),
 		sensLat: N,
 	}
 	return retour
