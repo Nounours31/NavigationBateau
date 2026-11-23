@@ -1,10 +1,12 @@
 package navLibs
 
 import (
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"math"
 	"regexp"
+	"strconv"
 	"strings"
 
 	log "sfaLogger/sfa/logger"
@@ -20,57 +22,64 @@ type ILatitude interface {
 }
 
 type sensLat struct { // unexported type users can't construct their own.
-	Sens
+	srv.Sens
+}
+
+func (this *sensLat) String() string {
+	return this.Sens.String()
 }
 
 var (
-	N sensLat = sensLat{Sens: srv.Nord}
+	N sensLat = sensLat{
+		Sens: srv.Nord,
+	}
+	S sensLat = sensLat{
+		Sens: srv.Sud,
+	}
 )
 
 type Latitude struct {
-	_val srv.Angle
+	_val *srv.Angle
 	sensLat
 }
 
-func (this *Latitude) GetAngle() srv.Angle {
+func (this *Latitude) Angle() *srv.Angle {
 	return this._val
 }
 
-func (this *Latitude) AsDeg() float64 {
+func (this *Latitude) Deg() float64 {
 	var retour float64 = 0.0
-	retour = this.sensLat.Value() * this._val.AsDeg()
+	retour = this.sensLat.Value() * this._val.Deg()
 	return retour
 }
 
-func (this *Latitude) asSec() float64 {
+func (this *Latitude) Sec() float64 {
 	var retour float64 = 0.0
-	retour = this.sensLat.Value() * this._val.AsSec()
+	retour = this.sensLat.Value() * this._val.Sec()
 	return retour
 }
 
-func (this Latitude) equalsInDeg(o float64) bool {
-	if math.Abs(this.asSec()-o*DEG2SEC) < ANGLE_EPSILON {
-		return true
-	}
-	slog.Info(fmt.Sprintf("Delta: %f - this: %f VS o: %f", math.Abs(this._val._asSecondes-o*DEG2SEC), this._val._asSecondes, o*DEG2SEC))
-	return false
+func (this *Latitude) equalsInDeg(o float64) bool {
+	var angle = srv.NewAngleromAngle(this._val)
+	angle = angle.SetDeg(angle.Deg() * this.Value())
+	return angle.EqualsFromDeg(o)
 }
 
-func (this Latitude) String() string {
-	return fmt.Sprintf("%s", this._val.String())
+func (this *Latitude) String() string {
+	return fmt.Sprintf("%s %s", this.Sens.String(), this._val.String())
 }
 
-func NewLatitude() Latitude {
+func NewLatitude(valAsSec float64, sens sensLat) *Latitude {
 	var retour Latitude = Latitude{
-		_val:    srv.NewAngle(0),
-		sensLat: N,
+		_val:    srv.NewAngle(valAsSec),
+		sensLat: sens,
 	}
-	return retour
+	return &retour
 }
 
-func LatitudeFromString(val string) (Latitude, error) {
-	slog.Info("Toto")
-	var lat Latitude = NewLatitude()
+func LatitudeFromString(val string) (*Latitude, error) {
+	logger.Info("Toto")
+	var lat *Latitude = NewLatitude(0, N)
 	var err error = nil
 
 	regExpAngle, _ := regexp.Compile(`^\s*([NnSs])?\s*([\+\-0-9°'".,\s]+)\s*([NnSs])?\s*$`)
@@ -91,21 +100,21 @@ func LatitudeFromString(val string) (Latitude, error) {
 
 			// suppression des ' ' dans le chiffre
 			value = strings.ReplaceAll(match[2], " ", "")
-			a, errConv := angleFromString(value)
+			a, errConv := srv.AngleFromString(value)
 			if errConv != nil {
 				err = errConv
 				return lat, err
 			}
-			if math.Abs(a.asDeg()) > 90.0 {
+			if math.Abs(a.Deg()) > 90.0 {
 				err = fmt.Errorf("Angle > 90° (%s)- KO ", val)
 				return lat, err
 			}
-			if (a.asDeg() < 0.0) && (hasSens) {
+			if (a.Deg() < 0.0) && (hasSens) {
 				err = fmt.Errorf("On ne peut pas avoir sens et signe : %s", val)
 				return lat, err
-			} else if a.asDeg() < 0.0 {
+			} else if a.Deg() < 0.0 {
 				coef = -1.0
-				a.deg(-1.0 * a.asDeg())
+				a.SetDeg(-1.0 * a.Deg())
 				hasSens = true
 			}
 
@@ -121,12 +130,31 @@ func LatitudeFromString(val string) (Latitude, error) {
 
 			var sens sensLat = N
 			if coef < 0 {
-				sens = sensLat{sens: S}
+				sens = S
 			}
-			lat = NewLatitude()
-			lat._val = a
-			lat.sensLat = sens
+			lat = NewLatitude(a.Sec(), sens)
 		}
 	}
 	return lat, err
+}
+
+func (c Latitude) MarshalJSON() ([]byte, error) {
+	if c._val == nil || c.sensLat.Value() == 0 {
+		return nil, fmt.Errorf("latitude non initialisée")
+	}
+	return json.Marshal(c.Deg())
+}
+
+func (c *Latitude) UnmarshalJSON(data []byte) error {
+	var degrees float64
+	if err := json.Unmarshal(data, &degrees); err != nil {
+		return err
+	}
+
+	valid, err := LatitudeFromString(strconv.FormatFloat(degrees, 'f', -1, 64))
+	if err != nil {
+		return err
+	}
+	*c = *valid
+	return nil
 }

@@ -1,10 +1,12 @@
 package navLibs
 
 import (
+	"encoding/json"
 	"fmt"
-	"log/slog"
 	"math"
+	srv "navLib/internal/service"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -14,48 +16,62 @@ type ILongitude interface {
 }
 
 type sensLongitude struct { // unexported type users can't construct their own.
-	sens
+	srv.Sens
 }
 
+func (this *sensLongitude) String() string {
+	return this.Sens.String()
+}
+
+var (
+	W sensLongitude = sensLongitude{
+		Sens: srv.West,
+	}
+	E sensLongitude = sensLongitude{
+		Sens: srv.Est,
+	}
+)
+
 type Longitude struct {
-	_val angle
+	_val *srv.Angle
 	sensLongitude
 }
 
-func (this *Longitude) AsDeg() float64 {
+func (this *Longitude) Deg() float64 {
 	var retour float64 = 0.0
-	retour = this.sensLongitude.value() * this._val.asDeg()
+	retour = this.sensLongitude.Value() * this._val.Deg()
 	return retour
 }
 
-func (this *Longitude) asSec() float64 {
+func (this *Longitude) Sec() float64 {
 	var retour float64 = 0.0
-	retour = this.sensLongitude.value() * this._val.asSec()
+	retour = this.sensLongitude.Value() * this._val.Sec()
 	return retour
 }
 
-func (this Longitude) equalsInDeg(o float64) bool {
-	if math.Abs(this.asSec()-o*DEG2SEC) < ANGLE_EPSILON {
-		return true
-	}
-	slog.Info(fmt.Sprintf("Delta: %f - this: %f VS o: %f", math.Abs(this._val._asSecondes-o*DEG2SEC), this._val._asSecondes, o*DEG2SEC))
-	return false
+func (this *Longitude) Angle() *srv.Angle {
+	return this._val
+}
+
+func (this *Longitude) EqualsFromDeg(o float64) bool {
+	var a = srv.NewAngle(this.Sec())
+	return a.EqualsFromDeg(o)
 }
 
 func (this Longitude) String() string {
-	return fmt.Sprintf("%s", this._val.String())
+	return fmt.Sprintf("%s %s", this.sensLongitude.String(), this.Angle().String())
 }
 
-func NewLongitude(a angle, sens sensLongitude) Longitude {
+func NewLongitude(valAsDeg float64, sens sensLongitude) *Longitude {
 	var retour Longitude = Longitude{
-		_val:          newAngle(a.asSec()),
+		_val:          srv.NewAngle(valAsDeg * 3600.0),
 		sensLongitude: sens,
 	}
-	return retour
+	return &retour
 }
 
-func LongitudeFromString(val string) (Longitude, error) {
-	var longitude Longitude = NewLongitude(newAngle(0), sensLongitude{sens: E})
+func LongitudeFromString(val string) (*Longitude, error) {
+	var longitude *Longitude = NewLongitude(0, E)
 	var err error = nil
 
 	regExpAngle, _ := regexp.Compile(`^\s*([EeWwOo])?\s*([\+\-0-9°'".,\s]+)\s*([EeWwOo])?\s*$`)
@@ -76,21 +92,21 @@ func LongitudeFromString(val string) (Longitude, error) {
 
 			// suppression des ' ' dans le chiffre
 			value = strings.ReplaceAll(match[2], " ", "")
-			a, errConv := angleFromString(value)
+			a, errConv := srv.AngleFromString(value)
 			if errConv != nil {
 				err = errConv
 				return longitude, err
 			}
-			if math.Abs(a.asDeg()) > 180.0 {
+			if math.Abs(a.Deg()) > 180.0 {
 				err = fmt.Errorf("Angle > 90° (%s)- KO ", val)
 				return longitude, err
 			}
-			if (a.asDeg() < 0.0) && (hasSens) {
+			if (a.Deg() < 0.0) && (hasSens) {
 				err = fmt.Errorf("On ne peut pas avoir sens et signe : %s", val)
 				return longitude, err
-			} else if a.asDeg() < 0.0 {
+			} else if a.Deg() < 0.0 {
 				coef = -1.0
-				a.deg(-1.0 * a.asDeg())
+				a.SetDeg(-1.0 * a.Deg())
 				hasSens = true
 			}
 
@@ -104,12 +120,33 @@ func LongitudeFromString(val string) (Longitude, error) {
 				coef = -1.0
 			}
 
-			var sens sensLongitude = sensLongitude{sens: E}
+			var sens sensLongitude = E
 			if coef < 0 {
-				sens = sensLongitude{sens: W}
+				sens = W
 			}
-			longitude = NewLongitude(a, sens)
+			longitude = NewLongitude(a.Sec(), sens)
 		}
 	}
 	return longitude, err
+}
+
+func (c Longitude) MarshalJSON() ([]byte, error) {
+	if c._val == nil || c.sensLongitude.Value() == 0 {
+		return nil, fmt.Errorf("longitude non initialisée")
+	}
+	return json.Marshal(c.Deg())
+}
+
+func (c *Longitude) UnmarshalJSON(data []byte) error {
+	var degrees float64
+	if err := json.Unmarshal(data, &degrees); err != nil {
+		return err
+	}
+
+	valid, err := LongitudeFromString(strconv.FormatFloat(degrees, 'f', -1, 64))
+	if err != nil {
+		return err
+	}
+	*c = *valid
+	return nil
 }

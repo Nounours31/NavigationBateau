@@ -1,81 +1,82 @@
 package navLibs
 
 import (
+	typ "navLib/internal/types"
 	"testing"
 )
 
 func TestCreateLatitudeFromString_Float(t *testing.T) {
-	var allCasDeTest []testCasesFromString = []testCasesFromString{
-		{name: "double 01", val: "N 15.23", want: 15.23},
-		{name: "double 02", val: "N15.23", want: 15.23},
-		{name: "double 03", val: "15.23N", want: 15.23},
-		{name: "double 04", val: "15.23 N", want: 15.23},
-		{name: "double 05", val: " 15.23  ", want: 15.23},
+	var allCasDeTest []typ.TestCasesFromString = []typ.TestCasesFromString{
+		{Name: "double 01", Val: "N 15.23", Want: 15.23},
+		{Name: "double 02", Val: "N15.23", Want: 15.23},
+		{Name: "double 03", Val: "15.23N", Want: 15.23},
+		{Name: "double 04", Val: "15.23 N", Want: 15.23},
+		{Name: "double 05", Val: " 15.23  ", Want: 15.23},
 
-		{name: "double 01", val: "S 15.23", want: -15.23},
-		{name: "double 02", val: "S15.23", want: -15.23},
-		{name: "double 03", val: "15.23S", want: -15.23},
-		{name: "double 04", val: "15.23 S", want: -15.23},
-		{name: "double 05", val: " -15.23  ", want: -15.23},
+		{Name: "double 01", Val: "S 15.23", Want: -15.23},
+		{Name: "double 02", Val: "S15.23", Want: -15.23},
+		{Name: "double 03", Val: "15.23S", Want: -15.23},
+		{Name: "double 04", Val: "15.23 S", Want: -15.23},
+		{Name: "double 05", Val: " -15.23  ", Want: -15.23},
 
-		{name: "double 20", val: "N 15.23°", want: 15.23},
-		{name: "double 20", val: "15.23°N", want: 15.23},
-		{name: "double 20", val: "15.23° N", want: 15.23},
-		{name: "double 20", val: "S 15.23°", want: -15.23},
-		{name: "double 20", val: "15.23°S", want: -15.23},
-		{name: "double 20", val: "15.23° S", want: -15.23},
+		{Name: "double 20", Val: "N 15.23°", Want: 15.23},
+		{Name: "double 20", Val: "15.23°N", Want: 15.23},
+		{Name: "double 20", Val: "15.23° N", Want: 15.23},
+		{Name: "double 20", Val: "S 15.23°", Want: -15.23},
+		{Name: "double 20", Val: "15.23°S", Want: -15.23},
+		{Name: "double 20", Val: "15.23° S", Want: -15.23},
 	}
 
 	for _, unCas := range allCasDeTest {
-		t.Run(unCas.name, func(t *testing.T) {
-			got, _ := LatitudeFromString(unCas.val)
-			if !got.equalsInDeg(unCas.want) {
-				t.Errorf("FromString(%s) = %f; attendu %f", unCas.val, got.AsDeg(), unCas.want)
+		t.Run(unCas.Name, func(t *testing.T) {
+			got, _ := LatitudeFromString(unCas.Val)
+			if !got.equalsInDeg(unCas.Want) {
+				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.Deg(), unCas.Want)
 			}
 		})
 	}
 }
 
 func TestCreateLatitudeFromString_DecimalDegree(t *testing.T) {
-	var allCasDeTest []testCasesFromString = []testCasesFromString{
-		{name: "double dec 1", val: "N 15°23.23", want: 15.387166666666},
-		{name: "double dec 1", val: "N 15°23.23'", want: 15.387166666666},
-		{name: "double dec 1", val: "15°23.23N", want: 15.387166666666},
-		{name: "double dec 1", val: "15°23.23'N", want: 15.387166666666},
-		{name: "double dec 11", val: "S 15°23.23", want: -15.3871666666663},
-		{name: "double dec 11", val: "S 15°23.23'", want: -15.387166666666},
-		{name: "double dec 11", val: "15°23.23S", want: -15.387166666666},
-		{name: "double dec 11", val: "15°23.23'S", want: -15.387166666666},
+	var allCasDeTest []typ.TestCasesFromString = []typ.TestCasesFromString{
+		{Name: "double dec 1", Val: "N 15°23.23", Want: 15.387166666666},
+		{Name: "double dec 1", Val: "N 15°23.23'", Want: 15.387166666666},
+		{Name: "double dec 1", Val: "15°23.23N", Want: 15.387166666666},
+		{Name: "double dec 1", Val: "15°23.23'N", Want: 15.387166666666},
+		{Name: "double dec 11", Val: "S 15°23.23", Want: -15.3871666666663},
+		{Name: "double dec 11", Val: "S 15°23.23'", Want: -15.387166666666},
+		{Name: "double dec 11", Val: "15°23.23S", Want: -15.387166666666},
+		{Name: "double dec 11", Val: "15°23.23'S", Want: -15.387166666666},
 	}
 
 	for _, unCas := range allCasDeTest {
-		t.Run(unCas.name, func(t *testing.T) {
-			got, _ := LatitudeFromString(unCas.val)
-			if !got.equalsInDeg(unCas.want) {
-				t.Errorf("FromString(%s) = %f; attendu %f", unCas.val, got.AsDeg(), unCas.want)
+		t.Run(unCas.Name, func(t *testing.T) {
+			got, _ := LatitudeFromString(unCas.Val)
+			if !got.equalsInDeg(unCas.Want) {
+				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.Deg(), unCas.Want)
 			}
 		})
 	}
 }
 
 func TestCreateLatitudeFromString_DecimalDegreMinute(t *testing.T) {
-	var allCasDeTest []testCasesFromString = []testCasesFromString{
-		{name: "double dec dec 01", val: `N 15°23'05.05`, want: 15.3847361111111},
-		{name: "double dec dec 02", val: `N 15°23'05.05"`, want: 15.3847361111111},
-		{name: "double dec dec 01", val: `15°23'05.05N`, want: 15.3847361111111},
-		{name: "double dec dec 02", val: `15°23'05.05"N`, want: 15.3847361111111},
+	var allCasDeTest []typ.TestCasesFromString = []typ.TestCasesFromString{
+		{Name: "double dec dec 01", Val: `N 15°23'05.05`, Want: 15.3847361111111},
+		{Name: "double dec dec 02", Val: `N 15°23'05.05"`, Want: 15.3847361111111},
+		{Name: "double dec dec 01", Val: `15°23'05.05N`, Want: 15.3847361111111},
+		{Name: "double dec dec 02", Val: `15°23'05.05"N`, Want: 15.3847361111111},
 
-		{name: "double dec dec 01", val: `S 15°23'05.05`, want: -15.3847361111111},
-		{name: "double dec dec 02", val: `S 15°23'05.05"`, want: -15.3847361111111},
-		{name: "double dec dec 01", val: `15°23'05.05S`, want: -15.3847361111111},
-		{name: "double dec dec 02", val: `15°23'05.05"S`, want: -15.3847361111111},
+		{Name: "double dec dec 01", Val: `S 15°23'05.05`, Want: -15.3847361111111},
+		{Name: "double dec dec 02", Val: `S 15°23'05.05"`, Want: -15.3847361111111},
+		{Name: "double dec dec 01", Val: `15°23'05.05S`, Want: -15.3847361111111},
+		{Name: "double dec dec 02", Val: `15°23'05.05"S`, Want: -15.3847361111111},
 	}
 
 	for _, unCas := range allCasDeTest {
-		t.Run(unCas.name, func(t *testing.T) {
-			got, _ := LatitudeFromString(unCas.val)
-			if !got.equalsInDeg(unCas.want) {
-				t.Errorf("FromString(%s) = %f; attendu %f", unCas.val, got.AsDeg(), unCas.want)
+		t.Run(unCas.Name, func(t *testing.T) {
+			got, _ := LatitudeFromString(unCas.Val)
+			if !got.equalsInDeg(unCas.Want) {
+				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.Deg(), unCas.Want)
 			}
 		})
 	}

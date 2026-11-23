@@ -1,53 +1,62 @@
 package navLibs
 
 import (
+	"encoding/json"
 	"fmt"
 )
 
 // Contrat d'entrée : ce que VOTRE package exige pour fonctionner
 
 type Position struct {
-	Lat  Latitude
-	Long Longitude
+	lat  Latitude
+	long Longitude
 }
 
-func NewPosition(lat Latitude, long Longitude) Position {
+func (this Position) Latitude() *Latitude {
+	return &this.lat
+}
+
+func (this Position) Longitude() *Longitude {
+	return &this.long
+}
+
+func NewPosition(lat *Latitude, long *Longitude) *Position {
 	var retour Position = Position{
-		Lat:  lat,
-		Long: long,
+		lat:  *lat,
+		long: *long,
 	}
-	return retour
+	return &retour
 }
 
 func (this Position) String() string {
-	return fmt.Sprintf("%s, %s", this.Lat, this.Long)
+	return fmt.Sprintf("%s, %s", this.lat.String(), this.long.String())
 }
 
-/*
 func (c Position) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
-		Lat float64 `json:"lat"`
-		Lon float64 `json:"lon"`
+		Lat  Latitude  `json:"lat"`
+		Long Longitude `json:"lon"`
 	}{
-		Lat: c.lat,
-		Lon: c.lon,
+		Lat:  c.lat,
+		Long: c.long,
 	})
 }
 
-// UnmarshalJSON valide les données lors de la lecture d'un JSON.
 func (c *Position) UnmarshalJSON(data []byte) error {
 	var aux struct {
-		Lat float64 `json:"lat"`
-		Lon float64 `json:"lon"`
+		Lat  *Latitude  `json:"lat"`
+		Long *Longitude `json:"lon"`
 	}
 	if err := json.Unmarshal(data, &aux); err != nil {
 		return err
 	}
-	valid, err := NewCoordinates(aux.Lat, aux.Lon)
-	if err != nil {
-		return err
+	if aux.Lat == nil || aux.Long == nil {
+		return fmt.Errorf("les champs lat et lon sont requis")
 	}
-	*c = valid
+
+	*c = Position{
+		lat:  *aux.Lat,
+		long: *aux.Long,
+	}
 	return nil
 }
-*/

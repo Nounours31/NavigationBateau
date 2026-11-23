@@ -4,6 +4,7 @@ package service
 // Package service fournit des opérations sur les angles.
 // ------------------------------------------
 import (
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"math"
@@ -28,28 +29,28 @@ type Angle struct {
 }
 
 // AsDeg returns the angle in decimal degrees.
-func (this *Angle) AsDeg() float64 {
+func (this *Angle) Deg() float64 {
 	return this._asSecondes / DEG2SEC
 }
 
 // AsSec returns the angle in arcseconds.
-func (this *Angle) AsSec() float64 {
+func (this *Angle) Sec() float64 {
 	return this._asSecondes
 }
 
 // Deg sets the angle from decimal degrees.
-func (this *Angle) Deg(deg float64) Angle {
+func (this *Angle) SetDeg(deg float64) *Angle {
 	this._asSecondes = deg * 3600.0
-	return *this
+	return this
 }
 
 // AsRad returns the angle in radians.
-func (this *Angle) AsRad() float64 {
-	return this.AsDeg() * DEG2RAD
+func (this *Angle) Rad() float64 {
+	return this.Deg() * DEG2RAD
 }
 
 // Normalize adjusts the angle to the range [0, 360] degrees.
-func (this *Angle) Normalize() Angle {
+func (this *Angle) Normalize() *Angle {
 
 	for this._asSecondes < 0 {
 		this._asSecondes += (360.0 * DEG2SEC)
@@ -57,43 +58,48 @@ func (this *Angle) Normalize() Angle {
 	for this._asSecondes > (360.0 * DEG2SEC) {
 		this._asSecondes -= (360.0 * DEG2SEC)
 	}
-	return *this
+	return this
 }
 
 // Equals reports whether two angles differ by less than ANGLE_EPSILON arcseconds.
 func (this *Angle) Equals(o *Angle) bool {
-	if math.Abs(this._asSecondes-o._asSecondes) < ANGLE_EPSILON {
-		return true
-	}
-	return false
+	return this.EqualsFromDeg(o._asSecondes * 3600.0)
 }
 
 // EqualsInDeg reports whether the angle equals the given decimal-degree value.
-func (this *Angle) EqualsInDeg(o float64) bool {
+func (this *Angle) EqualsFromDeg(o float64) bool {
 	if math.Abs(this._asSecondes-o*DEG2SEC) < ANGLE_EPSILON {
 		return true
 	}
 	return false
 }
 
-func (this Angle) String() string {
-	return fmt.Sprintf("%f", this.AsDeg())
+func (this *Angle) String() string {
+	return fmt.Sprintf("%f °", this.Deg())
 }
 
 // NewAngle creates an angle from a value in arcseconds.
-func NewAngle(valAsSec float64) Angle {
+func NewAngle(valAsSec float64) *Angle {
 	var a Angle = Angle{
 		_asSecondes: valAsSec,
 	}
-	return a
+	return &a
+}
+
+// NewAngle creates an angle from a value in arcseconds.
+func NewAngleromAngle(val *Angle) *Angle {
+	var a Angle = Angle{
+		_asSecondes: val._asSecondes,
+	}
+	return &a
 }
 
 // AngleFromString parses an angle expressed in decimal degrees, degrees and
 // decimal minutes, or degrees, minutes, and seconds.
-func AngleFromString(val string) (Angle, error) {
+func AngleFromString(val string) (*Angle, error) {
 	_log.Info(fmt.Sprintf("try to parse >%s< as angle", val))
 
-	var a Angle
+	var a *Angle
 	var err error
 	// -------------------------------------------------------------------------------
 	// cas 1
@@ -122,7 +128,7 @@ func AngleFromString(val string) (Angle, error) {
 	return a, err
 }
 
-func angleFromString_angledecimaldegmin(matches [][]string) (Angle, error) {
+func angleFromString_angledecimaldegmin(matches [][]string) (*Angle, error) {
 	var err error = nil
 
 	for i, match := range matches {
@@ -161,7 +167,7 @@ func angleFromString_angledecimaldegmin(matches [][]string) (Angle, error) {
 	return NewAngle(0), fmt.Errorf("impossible de decoder l'angle")
 }
 
-func angleFromString_angledecimal(matches [][]string) (Angle, error) {
+func angleFromString_angledecimal(matches [][]string) (*Angle, error) {
 	var err error = nil
 
 	for _, match := range matches {
@@ -192,7 +198,7 @@ func angleFromString_angledecimal(matches [][]string) (Angle, error) {
 	return NewAngle(0), fmt.Errorf("impossible de decoder l'angle")
 }
 
-func angleFromString_anglefloatant(matches [][]string) (Angle, error) {
+func angleFromString_anglefloatant(matches [][]string) (*Angle, error) {
 	var err error = nil
 
 	// -------------------------------------------------------------------------------
@@ -211,4 +217,17 @@ func angleFromString_anglefloatant(matches [][]string) (Angle, error) {
 		return NewAngle(valasDeg * DEG2SEC), nil
 	}
 	return NewAngle(0), fmt.Errorf("impossible de decoder l'angle")
+}
+
+func (a Angle) MarshalJSON() ([]byte, error) {
+	return json.Marshal(a.Deg())
+}
+
+func (a *Angle) UnmarshalJSON(data []byte) error {
+	var degrees float64
+	if err := json.Unmarshal(data, &degrees); err != nil {
+		return err
+	}
+	a.SetDeg(degrees)
+	return nil
 }

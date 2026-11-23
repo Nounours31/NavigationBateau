@@ -43,8 +43,8 @@ func TestCreateAngleFromString_Float(t *testing.T) {
 	for _, unCas := range allCasDeTest {
 		t.Run(unCas.Name, func(t *testing.T) {
 			got, _ := AngleFromString(unCas.Val)
-			if !got.EqualsInDeg(unCas.Want) {
-				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.AsDeg(), unCas.Want)
+			if !got.EqualsFromDeg(unCas.Want) {
+				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.Deg(), unCas.Want)
 			}
 		})
 	}
@@ -77,8 +77,8 @@ func TestCreateAngleFromString_DecimalDegree(t *testing.T) {
 	for _, unCas := range allCasDeTest {
 		t.Run(unCas.Name, func(t *testing.T) {
 			got, _ := AngleFromString(unCas.Val)
-			if !got.EqualsInDeg(unCas.Want) {
-				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.AsDeg(), unCas.Want)
+			if !got.EqualsFromDeg(unCas.Want) {
+				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.Deg(), unCas.Want)
 			}
 		})
 	}
@@ -114,8 +114,8 @@ func TestCreateAngleFromString_DecimalDegreMinute(t *testing.T) {
 	for _, unCas := range allCasDeTest {
 		t.Run(unCas.Name, func(t *testing.T) {
 			got, _ := AngleFromString(unCas.Val)
-			if !got.EqualsInDeg(unCas.Want) {
-				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.AsDeg(), unCas.Want)
+			if !got.EqualsFromDeg(unCas.Want) {
+				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.Deg(), unCas.Want)
 			}
 		})
 	}

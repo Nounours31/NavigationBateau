@@ -12,9 +12,9 @@ func TestPublicSensAPI(t *testing.T) {
 		want float64
 	}{
 		{sens: service.Nord, want: 1},
-		{sens: service.S, want: -1},
-		{sens: service.E, want: 1},
-		{sens: service.W, want: -1},
+		{sens: service.Sud, want: -1},
+		{sens: service.Est, want: 1},
+		{sens: service.West, want: -1},
 		{sens: service.Sens("?"), want: 0},
 	}
 
