@@ -1,4 +1,4 @@
-package navLibs
+package types
 
 import (
 	"encoding/json"

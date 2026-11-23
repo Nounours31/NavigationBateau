@@ -1,12 +1,13 @@
-package navLibs
+package types_test
 
 import (
-	typ "navLib/internal/types"
+	"navapi/internal/private_types"
+	"navapi/sfa/types"
 	"testing"
 )
 
 func TestCreateLatitudeFromString_Float(t *testing.T) {
-	var allCasDeTest []typ.TestCasesFromString = []typ.TestCasesFromString{
+	var allCasDeTest []private_types.TestCasesFromString = []private_types.TestCasesFromString{
 		{Name: "double 01", Val: "N 15.23", Want: 15.23},
 		{Name: "double 02", Val: "N15.23", Want: 15.23},
 		{Name: "double 03", Val: "15.23N", Want: 15.23},
@@ -29,8 +30,8 @@ func TestCreateLatitudeFromString_Float(t *testing.T) {
 
 	for _, unCas := range allCasDeTest {
 		t.Run(unCas.Name, func(t *testing.T) {
-			got, _ := LatitudeFromString(unCas.Val)
-			if !got.equalsInDeg(unCas.Want) {
+			got, _ := types.LatitudeFromString(unCas.Val)
+			if !got.EqualsInDeg(unCas.Want) {
 				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.Deg(), unCas.Want)
 			}
 		})
@@ -38,7 +39,7 @@ func TestCreateLatitudeFromString_Float(t *testing.T) {
 }
 
 func TestCreateLatitudeFromString_DecimalDegree(t *testing.T) {
-	var allCasDeTest []typ.TestCasesFromString = []typ.TestCasesFromString{
+	var allCasDeTest []private_types.TestCasesFromString = []private_types.TestCasesFromString{
 		{Name: "double dec 1", Val: "N 15°23.23", Want: 15.387166666666},
 		{Name: "double dec 1", Val: "N 15°23.23'", Want: 15.387166666666},
 		{Name: "double dec 1", Val: "15°23.23N", Want: 15.387166666666},
@@ -51,8 +52,8 @@ func TestCreateLatitudeFromString_DecimalDegree(t *testing.T) {
 
 	for _, unCas := range allCasDeTest {
 		t.Run(unCas.Name, func(t *testing.T) {
-			got, _ := LatitudeFromString(unCas.Val)
-			if !got.equalsInDeg(unCas.Want) {
+			got, _ := types.LatitudeFromString(unCas.Val)
+			if !got.EqualsInDeg(unCas.Want) {
 				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.Deg(), unCas.Want)
 			}
 		})
@@ -60,7 +61,7 @@ func TestCreateLatitudeFromString_DecimalDegree(t *testing.T) {
 }
 
 func TestCreateLatitudeFromString_DecimalDegreMinute(t *testing.T) {
-	var allCasDeTest []typ.TestCasesFromString = []typ.TestCasesFromString{
+	var allCasDeTest []private_types.TestCasesFromString = []private_types.TestCasesFromString{
 		{Name: "double dec dec 01", Val: `N 15°23'05.05`, Want: 15.3847361111111},
 		{Name: "double dec dec 02", Val: `N 15°23'05.05"`, Want: 15.3847361111111},
 		{Name: "double dec dec 01", Val: `15°23'05.05N`, Want: 15.3847361111111},
@@ -74,8 +75,8 @@ func TestCreateLatitudeFromString_DecimalDegreMinute(t *testing.T) {
 
 	for _, unCas := range allCasDeTest {
 		t.Run(unCas.Name, func(t *testing.T) {
-			got, _ := LatitudeFromString(unCas.Val)
-			if !got.equalsInDeg(unCas.Want) {
+			got, _ := types.LatitudeFromString(unCas.Val)
+			if !got.EqualsInDeg(unCas.Want) {
 				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.Deg(), unCas.Want)
 			}
 		})

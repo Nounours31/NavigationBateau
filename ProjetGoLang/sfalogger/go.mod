@@ -1,4 +1,4 @@
-module sfaLogger
+module sfalogger
 
 go 1.27.4
 

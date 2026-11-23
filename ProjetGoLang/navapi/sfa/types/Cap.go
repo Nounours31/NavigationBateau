@@ -1,3 +1,3 @@
-package navLibs
+package types
 
 type Cap float64

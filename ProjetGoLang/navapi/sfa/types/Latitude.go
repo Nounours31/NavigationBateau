@@ -1,4 +1,4 @@
-package navLibs
+package types
 
 import (
 	"encoding/json"
@@ -9,9 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	log "sfaLogger/sfa/logger"
-
-	srv "navLib/internal/service"
+	"navapi/internal/private_types"
+	log "sfalogger/sfa/log"
 )
 
 var logger slog.Logger = log.LoggerFactoryGetLogger("Latitude", slog.LevelInfo)
@@ -22,7 +21,7 @@ type ILatitude interface {
 }
 
 type sensLat struct { // unexported type users can't construct their own.
-	srv.Sens
+	private_types.Sens
 }
 
 func (this *sensLat) String() string {
@@ -31,19 +30,19 @@ func (this *sensLat) String() string {
 
 var (
 	N sensLat = sensLat{
-		Sens: srv.Nord,
+		Sens: private_types.Nord,
 	}
 	S sensLat = sensLat{
-		Sens: srv.Sud,
+		Sens: private_types.Sud,
 	}
 )
 
 type Latitude struct {
-	_val *srv.Angle
+	_val *private_types.Angle
 	sensLat
 }
 
-func (this *Latitude) Angle() *srv.Angle {
+func (this *Latitude) Angle() *private_types.Angle {
 	return this._val
 }
 
@@ -60,7 +59,7 @@ func (this *Latitude) Sec() float64 {
 }
 
 func (this *Latitude) equalsInDeg(o float64) bool {
-	var angle = srv.NewAngleromAngle(this._val)
+	var angle = private_types.NewAngleromAngle(this._val)
 	angle = angle.SetDeg(angle.Deg() * this.Value())
 	return angle.EqualsFromDeg(o)
 }
@@ -71,7 +70,7 @@ func (this *Latitude) String() string {
 
 func NewLatitude(valAsSec float64, sens sensLat) *Latitude {
 	var retour Latitude = Latitude{
-		_val:    srv.NewAngle(valAsSec),
+		_val:    private_types.NewAngle(valAsSec),
 		sensLat: sens,
 	}
 	return &retour
@@ -100,7 +99,7 @@ func LatitudeFromString(val string) (*Latitude, error) {
 
 			// suppression des ' ' dans le chiffre
 			value = strings.ReplaceAll(match[2], " ", "")
-			a, errConv := srv.AngleFromString(value)
+			a, errConv := private_types.AngleFromString(value)
 			if errConv != nil {
 				err = errConv
 				return lat, err

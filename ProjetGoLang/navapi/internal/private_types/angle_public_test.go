@@ -1,18 +1,17 @@
-package service_test
+package private_types_test
 
 import (
+	"navapi/internal/private_types"
 	"testing"
-
-	"navLib/internal/service"
 )
 
 func TestPublicAngleAPI(t *testing.T) {
-	angle := service.NewAngle(15.5 * 3600)
+	angle := private_types.NewAngle(15.5 * 3600)
 	if got := angle.Deg(); got != 15.5 {
 		t.Fatalf("AsDeg() = %v, want 15.5", got)
 	}
 
-	parsed, err := service.AngleFromString("20°")
+	parsed, err := private_types.AngleFromString("20°")
 	if err != nil {
 		t.Fatalf("AngleFromString() error = %v", err)
 	}

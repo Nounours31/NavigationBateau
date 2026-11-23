@@ -1,4 +1,4 @@
-package types
+package private_types
 
 type TestCasesFromString struct {
 	Name string

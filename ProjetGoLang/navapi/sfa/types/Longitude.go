@@ -1,10 +1,10 @@
-package navLibs
+package types
 
 import (
 	"encoding/json"
 	"fmt"
 	"math"
-	srv "navLib/internal/service"
+	"navapi/internal/private_types"
 	"regexp"
 	"strconv"
 	"strings"
@@ -16,7 +16,7 @@ type ILongitude interface {
 }
 
 type sensLongitude struct { // unexported type users can't construct their own.
-	srv.Sens
+	private_types.Sens
 }
 
 func (this *sensLongitude) String() string {
@@ -25,15 +25,15 @@ func (this *sensLongitude) String() string {
 
 var (
 	W sensLongitude = sensLongitude{
-		Sens: srv.West,
+		Sens: private_types.West,
 	}
 	E sensLongitude = sensLongitude{
-		Sens: srv.Est,
+		Sens: private_types.Est,
 	}
 )
 
 type Longitude struct {
-	_val *srv.Angle
+	_val *private_types.Angle
 	sensLongitude
 }
 
@@ -49,12 +49,12 @@ func (this *Longitude) Sec() float64 {
 	return retour
 }
 
-func (this *Longitude) Angle() *srv.Angle {
+func (this *Longitude) Angle() *private_types.Angle {
 	return this._val
 }
 
-func (this *Longitude) EqualsFromDeg(o float64) bool {
-	var a = srv.NewAngle(this.Sec())
+func (this *Longitude) equalsFromDeg(o float64) bool {
+	var a = private_types.NewAngle(this.Sec())
 	return a.EqualsFromDeg(o)
 }
 
@@ -64,7 +64,7 @@ func (this Longitude) String() string {
 
 func NewLongitude(valAsDeg float64, sens sensLongitude) *Longitude {
 	var retour Longitude = Longitude{
-		_val:          srv.NewAngle(valAsDeg * 3600.0),
+		_val:          private_types.NewAngle(valAsDeg * 3600.0),
 		sensLongitude: sens,
 	}
 	return &retour
@@ -92,7 +92,7 @@ func LongitudeFromString(val string) (*Longitude, error) {
 
 			// suppression des ' ' dans le chiffre
 			value = strings.ReplaceAll(match[2], " ", "")
-			a, errConv := srv.AngleFromString(value)
+			a, errConv := private_types.AngleFromString(value)
 			if errConv != nil {
 				err = errConv
 				return longitude, err

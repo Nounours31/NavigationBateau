@@ -1,12 +1,12 @@
-package outils
+package api
 
 import (
 	"math"
 
-	navlib "navLib/sfa/navLibPkg"
+	"navapi/sfa/types"
 )
 
-func Distance(p1, p2 navlib.Position) (navlib.Distance, navlib.Cap) {
+func DistanceLoxoDromique(p1, p2 types.Position) (types.Distance, types.Cap) {
 
 	// Conversion degrés vers radians
 	lat1 := p1.Latitude().Deg()
@@ -25,5 +25,5 @@ func Distance(p1, p2 navlib.Position) (navlib.Distance, navlib.Cap) {
 
 	c := 2 * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
 
-	return navlib.Distance(navlib.EarthRadius * c), 0
+	return types.Distance(types.EarthRadius * c), 0
 }

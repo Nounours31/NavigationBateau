@@ -1,4 +1,4 @@
-package navLibs
+package types
 
 const (
 	EarthRadius = 6371.0 // Rayon terrestre en km

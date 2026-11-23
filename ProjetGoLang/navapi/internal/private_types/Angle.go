@@ -1,7 +1,7 @@
-package service
+package private_types
 
 // ------------------------------------------
-// Package service fournit des opérations sur les angles.
+// Package private_types fournit des opérations sur les angles.
 // ------------------------------------------
 import (
 	"encoding/json"
@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	log "sfaLogger/sfa/logger"
+	log "sfalogger/sfa/log"
 )
 
 var _log slog.Logger = log.LoggerFactoryGetLogger("Angle", slog.LevelInfo)

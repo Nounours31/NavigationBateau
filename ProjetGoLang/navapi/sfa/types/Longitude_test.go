@@ -1,12 +1,13 @@
-package navLibs
+package types_test
 
 import (
-	typ "navLib/internal/types"
+	"navapi/internal/private_types"
+	"navapi/sfa/types"
 	"testing"
 )
 
 func TestCreateLongitudeFromString_Float(t *testing.T) {
-	var allCasDeTest []typ.TestCasesFromString = []typ.TestCasesFromString{
+	var allCasDeTest []private_types.TestCasesFromString = []private_types.TestCasesFromString{
 		{Name: "double 01", Val: "E 15.23", Want: 15.23},
 		{Name: "double 02", Val: "E15.23", Want: 15.23},
 		{Name: "double 03", Val: "15.23E", Want: 15.23},
@@ -29,7 +30,7 @@ func TestCreateLongitudeFromString_Float(t *testing.T) {
 
 	for _, unCas := range allCasDeTest {
 		t.Run(unCas.Name, func(t *testing.T) {
-			got, _ := LongitudeFromString(unCas.Val)
+			got, _ := types.LongitudeFromString(unCas.Val)
 			if !got.EqualsFromDeg(unCas.Want) {
 				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.Deg(), unCas.Want)
 			}
@@ -38,7 +39,7 @@ func TestCreateLongitudeFromString_Float(t *testing.T) {
 }
 
 func TestCreateLongitudeFromString_DecimalDegree(t *testing.T) {
-	var allCasDeTest []typ.TestCasesFromString = []typ.TestCasesFromString{
+	var allCasDeTest []private_types.TestCasesFromString = []private_types.TestCasesFromString{
 		{Name: "double dec 1", Val: "E 15°23.23", Want: 15.387166666666},
 		{Name: "double dec 1", Val: "E 15°23.23'", Want: 15.387166666666},
 		{Name: "double dec 1", Val: "15°23.23E", Want: 15.387166666666},
@@ -51,7 +52,7 @@ func TestCreateLongitudeFromString_DecimalDegree(t *testing.T) {
 
 	for _, unCas := range allCasDeTest {
 		t.Run(unCas.Name, func(t *testing.T) {
-			got, _ := LongitudeFromString(unCas.Val)
+			got, _ := types.LongitudeFromString(unCas.Val)
 			if !got.EqualsFromDeg(unCas.Want) {
 				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.Deg(), unCas.Want)
 			}
@@ -60,7 +61,7 @@ func TestCreateLongitudeFromString_DecimalDegree(t *testing.T) {
 }
 
 func TestCreateLongitudeFromString_DecimalDegreMinute(t *testing.T) {
-	var allCasDeTest []typ.TestCasesFromString = []typ.TestCasesFromString{
+	var allCasDeTest []private_types.TestCasesFromString = []private_types.TestCasesFromString{
 		{Name: "double dec dec 01", Val: `E 15°23'05.05`, Want: 15.3847361111111},
 		{Name: "double dec dec 02", Val: `E 15°23'05.05"`, Want: 15.3847361111111},
 		{Name: "double dec dec 01", Val: `15°23'05.05E`, Want: 15.3847361111111},
@@ -74,7 +75,7 @@ func TestCreateLongitudeFromString_DecimalDegreMinute(t *testing.T) {
 
 	for _, unCas := range allCasDeTest {
 		t.Run(unCas.Name, func(t *testing.T) {
-			got, _ := LongitudeFromString(unCas.Val)
+			got, _ := types.LongitudeFromString(unCas.Val)
 			if !got.EqualsFromDeg(unCas.Want) {
 				t.Errorf("FromString(%s) = %f; attendu %f", unCas.Val, got.Deg(), unCas.Want)
 			}

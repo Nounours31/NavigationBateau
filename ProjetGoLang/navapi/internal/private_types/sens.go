@@ -1,4 +1,4 @@
-package service
+package private_types
 
 import (
 	"encoding/json"
