@@ -1,5 +1,7 @@
 package types
 
 func (this *Latitude) EqualsInDeg(o float64) bool {
-	return this.equalsInDeg(o)
+	var lat *Latitude = NewLatitude()
+	lat.SetDeg(o)
+	return this.Equals(lat)
 }

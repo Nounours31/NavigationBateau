@@ -19,112 +19,185 @@ type sensLongitude struct { // unexported type users can't construct their own.
 	private_types.Sens
 }
 
-func (this *sensLongitude) String() string {
+func (this sensLongitude) String() string {
 	return this.Sens.String()
 }
-
-var (
-	W sensLongitude = sensLongitude{
-		Sens: private_types.West,
-	}
-	E sensLongitude = sensLongitude{
-		Sens: private_types.Est,
-	}
-)
 
 type Longitude struct {
 	_val *private_types.Angle
 	sensLongitude
 }
 
-func (this *Longitude) Deg() float64 {
-	var retour float64 = 0.0
-	retour = this.sensLongitude.Value() * this._val.Deg()
+func (this *Longitude) Rad() float64 {
+	var retour float64 = this.Deg() * private_types.DEG2RAD
 	return retour
 }
 
-func (this *Longitude) Sec() float64 {
-	var retour float64 = 0.0
-	retour = this.sensLongitude.Value() * this._val.Sec()
-	return retour
+func (this *Longitude) Deg() float64 {
+	return this.Angle().Deg() * this.Sens().Value()
+}
+
+func (this *Longitude) SetDeg(x float64) *Longitude {
+	if x < 0 {
+		this.SetSens(W)
+	} else {
+		this.SetSens(E)
+	}
+	this.Angle().SetDeg(math.Abs(x))
+	this.Normalise()
+	return this
+}
+
+func (this *Longitude) Normalise() *Longitude {
+	this.Angle().SetDeg(math.Abs(this.Angle().Deg()))
+
+	if this.Angle().Deg() > 360.0 {
+		panic("Longitude > 360")
+	}
+
+	for this.Angle().Deg() > 180.0 {
+		this.Angle().SetDeg(180 - (this.Angle().Deg() - 180.0))
+		this.InverseSens()
+	}
+	if this.Angle().Deg() < 0.0 {
+		panic("Longitude < 0")
+	}
+	return this
+}
+
+func (this *Longitude) InverseSens() *Longitude {
+	if this.Sens() == E {
+		this.SetSens(W)
+	} else {
+		this.SetSens(E)
+	}
+	return this
+}
+
+func (this *Longitude) Sens() sensLongitude {
+	return this.sensLongitude
+}
+
+func (this *Longitude) SetSens(x sensLongitude) *Longitude {
+	this.sensLongitude = x
+	return this
 }
 
 func (this *Longitude) Angle() *private_types.Angle {
 	return this._val
 }
 
-func (this *Longitude) equalsFromDeg(o float64) bool {
-	var a = private_types.NewAngle(this.Sec())
-	return a.EqualsFromDeg(o)
+func (this *Longitude) SetAngle(x *private_types.Angle) *Longitude {
+	if x.Deg() < 0.0 {
+		this.SetSens(W)
+	} else {
+		this.SetSens(E)
+	}
+	this._val = x.SetDeg(math.Abs(x.Deg()))
+	return this
+}
+
+func (this *Longitude) Equals(o *Longitude) bool {
+	if this.Sens() != o.Sens() {
+		return false
+	}
+	return this.Angle().Equals(o.Angle())
 }
 
 func (this Longitude) String() string {
-	return fmt.Sprintf("%s %s", this.sensLongitude.String(), this.Angle().String())
+	return fmt.Sprintf("%.2f° (%s)", this.Deg(), this.Angle().StringAvecSens(this.Sens().String()))
 }
 
-func NewLongitude(valAsDeg float64, sens sensLongitude) *Longitude {
+func NewLongitude() *Longitude {
 	var retour Longitude = Longitude{
-		_val:          private_types.NewAngle(valAsDeg * 3600.0),
-		sensLongitude: sens,
+		_val:          private_types.NewAngle(),
+		sensLongitude: E,
 	}
 	return &retour
 }
 
 func LongitudeFromString(val string) (*Longitude, error) {
-	var longitude *Longitude = NewLongitude(0, E)
-	var err error = nil
+	var longitude *Longitude = NewLongitude()
+	var err error = fmt.Errorf("Longitude non valide %s", val)
 
 	regExpAngle, _ := regexp.Compile(`^\s*([EeWwOo])?\s*([\+\-0-9°'".,\s]+)\s*([EeWwOo])?\s*$`)
 	if regExpAngle.MatchString(val) {
 		matches := regExpAngle.FindAllStringSubmatch(val, -1)
 
 		for _, match := range matches {
-			var coef float64 = 1.0
-			var hasSens bool = false
 			// suppression des ' ' dans le chiffre
 			value := strings.ReplaceAll(match[1], " ", "")
-			if strings.ToLower(value) == "e" || strings.ToLower(value) == "o" || strings.ToLower(value) == "w" {
-				if strings.ToLower(value) == "w" || strings.ToLower(value) == "o" {
-					coef = -1.0
-				}
-				hasSens = true
+
+			// on a un sens
+			var sens1 *sensLongitude = nil
+			if strings.ToLower(value) == "w" || strings.ToLower(value) == "o" {
+				sens1 = &W
+			}
+			if strings.ToLower(value) == "e" {
+				sens1 = &E
 			}
 
 			// suppression des ' ' dans le chiffre
 			value = strings.ReplaceAll(match[2], " ", "")
+
+			// on convertit la valeur en angle
 			a, errConv := private_types.AngleFromString(value)
 			if errConv != nil {
 				err = errConv
 				return longitude, err
 			}
+
+			// check si l'angle est valide
 			if math.Abs(a.Deg()) > 180.0 {
 				err = fmt.Errorf("Angle > 90° (%s)- KO ", val)
 				return longitude, err
 			}
-			if (a.Deg() < 0.0) && (hasSens) {
+
+			// check si l'angle < 0 et un sens
+			if (a.Deg() < 0.0) && (sens1 != nil) {
 				err = fmt.Errorf("On ne peut pas avoir sens et signe : %s", val)
 				return longitude, err
-			} else if a.Deg() < 0.0 {
-				coef = -1.0
-				a.SetDeg(-1.0 * a.Deg())
-				hasSens = true
 			}
 
+			var sens2 *sensLongitude = nil
 			value = strings.ReplaceAll(match[3], " ", "")
-			if (hasSens) && (strings.ToLower(value) == "e" || strings.ToLower(value) == "w" || strings.ToLower(value) == "o") {
+			if strings.ToLower(value) == "w" || strings.ToLower(value) == "o" {
+				sens2 = &W
+			}
+			if strings.ToLower(value) == "e" {
+				sens2 = &E
+			}
+
+			if (a.Deg() < 0.0) && (sens2 != nil) {
 				err = fmt.Errorf("On ne peut pas avoir sens et signe : %s", val)
 				return longitude, err
 			}
 
-			if strings.ToLower(value) == "w" || strings.ToLower(value) == "o" {
-				coef = -1.0
+			// check si les sens sont différents
+			if sens1 != nil && sens2 != nil && *sens1 != *sens2 {
+				err = fmt.Errorf("On ne peut pas avoir sens et signe : %s", val)
+				return longitude, err
 			}
 
 			var sens sensLongitude = E
-			if coef < 0 {
-				sens = W
+			if sens1 != nil {
+				sens = *sens1
 			}
-			longitude = NewLongitude(a.Sec(), sens)
+			if sens2 != nil {
+				sens = *sens2
+			}
+			if a.Deg() < 0.0 {
+				sens = W
+				a.SetDeg(math.Abs(a.Deg()))
+			}
+
+			if sens == W {
+				a.SetDeg(-1.0 * math.Abs(a.Deg()))
+			}
+
+			longitude = NewLongitude()
+			longitude.SetAngle(a)
+			err = nil
 		}
 	}
 	return longitude, err

@@ -41,13 +41,6 @@ func (this Sens) String() string {
 	return "X"
 }
 
-const (
-	Nord Sens = "N"
-	Sud  Sens = "S"
-	Est  Sens = "E"
-	West Sens = "W"
-)
-
 func (s Sens) MarshalJSON() ([]byte, error) {
 	switch s {
 	case Nord, Sud, Est, West:

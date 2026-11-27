@@ -1,0 +1,6 @@
+2026/11/26-19:49:12.498 1298 Reusing MANIFEST E:\Github\NavigationBateau\ProjetGoLang\nav\cmd\api\.agent-scripts\edge_profile\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/11/26-19:49:12.500 1298 Recovering log #8
+2026/11/26-19:49:12.501 1298 Reusing old log E:\Github\NavigationBateau\ProjetGoLang\nav\cmd\api\.agent-scripts\edge_profile\Default\EdgeCoupons/coupons_data.db/000008.log 
+2026/11/26-19:49:13.403 788c Level-0 table #12: started
+2026/11/26-19:49:13.497 788c Level-0 table #12: 683376 bytes OK
+2026/11/26-19:49:13.588 788c Delete type=0 #8

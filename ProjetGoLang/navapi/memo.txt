@@ -1,0 +1,18 @@
+
+
+
+go test -coverprofile=c.out -coverpkg=./... ./...
+    • go test: Compiles and runs test functions in *_test.go files.
+    • -coverprofile=c.out: Writes detailed line-by-line coverage data to c.out instead of just printing percentages to the terminal.
+    • -coverpkg=./...: Instruments all packages in the module for coverage measurement, ensuring that code executed in Package B by a test living in Package A still counts toward overall coverage. (By default, go test only tracks coverage for the specific package being tested at that moment.)
+    • ./...: Targets the current directory and all nested subdirectories recursively.
+
+
+go tool cover -html=c.out
+
+
+go get -u github.com/vakenbolt/go-test-report
+go test -count=1 -json ./... | go-test-report -o rapport_tests.html
+    • -count=1 : Indispensable pour rejouer réellement les tests 
+    (par défaut, Go met en cache les résultats des tests réussis si le code n'a pas changé).
+    • -run NomDuTest : Pour ne rejouer qu'un test ou sous-test précis (ex. go test -count=1 -run TestAdd/negatives).

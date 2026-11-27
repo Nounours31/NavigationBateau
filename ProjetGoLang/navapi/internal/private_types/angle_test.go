@@ -120,3 +120,52 @@ func TestCreateAngleFromString_DecimalDegreMinute(t *testing.T) {
 		})
 	}
 }
+
+func TestAngleString(t *testing.T) {
+	// Format : "<deg décimaux>° [<deg>°<min décimales>] (<deg>°<min>'<sec>")"
+	for _, tc := range []struct {
+		name string
+		sec  float64
+		want string
+	}{
+		{name: "zéro", sec: 0, want: `0.00° [0°0.00'] (0°0'0.00")`},
+		{name: "degrés entiers", sec: 90 * 3600, want: `90.00° [90°0.00'] (90°0'0.00")`},
+		{name: "demi-degré", sec: 0.5 * 3600, want: `0.50° [0°30.00'] (0°30'0.00")`},
+		{name: "degrés et minutes", sec: 15.5 * 3600, want: `15.50° [15°30.00'] (15°30'0.00")`},
+		{name: "degrés minutes secondes", sec: 15*3600 + 23*60 + 5.05, want: `15.38° [15°23.08'] (15°23'5.05")`},
+		{name: "une seconde", sec: 1, want: `0.00° [0°0.02'] (0°0'1.00")`},
+		{name: "arrondi des degrés", sec: 3599, want: `1.00° [0°59.98'] (0°59'59.00")`},
+		{name: "plus d'un tour", sec: 400 * 3600, want: `400.00° [400°0.00'] (400°0'0.00")`},
+		{name: "négatif degrés et minutes", sec: -15.5 * 3600, want: `-15.50° [-15°30.00'] (-15°30'0.00")`},
+		{name: "négatif degrés minutes secondes", sec: -(15*3600 + 23*60 + 5.05), want: `-15.38° [-15°23.08'] (-15°23'5.05")`},
+		{name: "négatif degrés entiers", sec: -90 * 3600, want: `-90.00° [-90°0.00'] (-90°0'0.00")`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			angle := private_types.NewAngle().SetSecondes(tc.sec)
+			if got := angle.String(); got != tc.want {
+				t.Errorf("String() = %s, attendu %s", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestAngleStringFromParsedValue(t *testing.T) {
+	for _, tc := range []struct {
+		input string
+		want  string
+	}{
+		{input: "15.5", want: `15.50° [15°30.00'] (15°30'0.00")`},
+		{input: `15°23'05.05"`, want: `15.38° [15°23.08'] (15°23'5.05")`},
+		{input: `-15°23'05.05"`, want: `-15.38° [-15°23.08'] (-15°23'5.05")`},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			angle, err := private_types.AngleFromString(tc.input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := angle.String(); got != tc.want {
+				t.Errorf("String() = %s, attendu %s", got, tc.want)
+			}
+		})
+	}
+}

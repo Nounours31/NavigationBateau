@@ -1,0 +1,295 @@
+ok  	navapi/internal/cmd	(cached)	coverage: 100.0% of statements
+ok  	navapi/internal/private_types	(cached)	coverage: 100.0% of statements
+===> Create logger config in : >C:\Users\pfs\AppData\Local\Temp\3385216487<
+==> Create logger Angle logger level to: 0
+==> Create logger Latitude logger level to: 0
+time=26/11/24-18:51:28.5500 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5521 level=INFO source=AngleFromString msg="[try to parse >0< as angle]" [Nom]=Angle
+--- FAIL: TestDistanceLoxoDromiqueSamePosition (0.00s)
+    apis_test.go:35: LatitudeFromString("0") : Latitude non valide
+time=26/11/24-18:51:28.5526 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5526 level=INFO source=AngleFromString msg="[try to parse >0< as angle]" [Nom]=Angle
+--- FAIL: TestDistanceLoxoDromiqueOneDegreeAtEquator (0.00s)
+    apis_test.go:42: LatitudeFromString("0") : Latitude non valide
+time=26/11/24-18:51:28.5526 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5526 level=INFO source=AngleFromString msg="[try to parse >48.8566< as angle]" [Nom]=Angle
+--- FAIL: TestDistanceLoxoDromiqueIsSymmetric (0.00s)
+    apis_test.go:52: LatitudeFromString("48.8566N") : Latitude non valide
+FAIL
+coverage: 0.0% of statements
+FAIL	navapi/sfa/api	0.115s
+===> Create logger config in : >C:\Users\pfs\AppData\Local\Temp\170733470<
+==> Create logger Angle logger level to: 0
+==> Create logger Latitude logger level to: 0
+time=26/11/24-18:51:28.5634 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5661 level=INFO source=AngleFromString msg="[try to parse >48.5< as angle]" [Nom]=Angle
+--- FAIL: TestLatitudeStringAndAccessors (0.00s)
+    Latitude_coverage_test.go:23: Latitude non valide
+time=26/11/24-18:51:28.5666 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5666 level=INFO source=AngleFromString msg="[try to parse >1.2.3< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5671 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5671 level=INFO source=AngleFromString msg="[try to parse >91< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5671 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5671 level=INFO source=AngleFromString msg="[try to parse >-91< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5671 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5671 level=INFO source=AngleFromString msg="[try to parse >-15< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5671 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5671 level=INFO source=AngleFromString msg="[try to parse >15< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5676 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5676 level=INFO source=AngleFromString msg="[try to parse >15< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5676 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5676 level=INFO source=AngleFromString msg="[try to parse >48.5< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5676 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5676 level=INFO source=AngleFromString msg="[try to parse >12.5< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5682 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5682 level=INFO source=AngleFromString msg="[try to parse >0< as angle]" [Nom]=Angle
+--- FAIL: TestLatitudeMarshalJSON (0.00s)
+    --- FAIL: TestLatitudeMarshalJSON/48.5N (0.00s)
+        Latitude_coverage_test.go:117: Latitude non valide
+    --- FAIL: TestLatitudeMarshalJSON/12.5S (0.00s)
+        Latitude_coverage_test.go:117: Latitude non valide
+    --- FAIL: TestLatitudeMarshalJSON/0 (0.00s)
+        Latitude_coverage_test.go:117: Latitude non valide
+time=26/11/24-18:51:28.5682 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5682 level=INFO source=AngleFromString msg="[try to parse >-12.5< as angle]" [Nom]=Angle
+--- FAIL: TestLatitudeUnmarshalJSON (0.00s)
+    Latitude_coverage_test.go:139: UnmarshalJSON() : Latitude non valide
+time=26/11/24-18:51:28.5687 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5687 level=INFO source=AngleFromString msg="[try to parse >91< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5687 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5687 level=INFO source=AngleFromString msg="[try to parse >-91< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5687 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5687 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5687 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5687 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5687 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5692 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5692 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5692 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5692 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5692 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5692 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5692 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5692 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5692 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5692 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5692 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5700 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5700 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5700 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5700 level=INFO source=AngleFromString msg="[try to parse >-15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5700 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5700 level=INFO source=AngleFromString msg="[try to parse >15.23°< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5700 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5700 level=INFO source=AngleFromString msg="[try to parse >15.23°< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5700 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5700 level=INFO source=AngleFromString msg="[try to parse >15.23°< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5705 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5705 level=INFO source=AngleFromString msg="[try to parse >15.23°< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5705 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5705 level=INFO source=AngleFromString msg="[try to parse >15.23°< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5705 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5705 level=INFO source=AngleFromString msg="[try to parse >15.23°< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5705 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5705 level=INFO source=AngleFromString msg="[try to parse >15°23.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5705 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5705 level=INFO source=AngleFromString msg="[try to parse >15°23.23'< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5710 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5710 level=INFO source=AngleFromString msg="[try to parse >15°23.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5710 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5710 level=INFO source=AngleFromString msg="[try to parse >15°23.23'< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5710 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5710 level=INFO source=AngleFromString msg="[try to parse >15°23.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5710 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5710 level=INFO source=AngleFromString msg="[try to parse >15°23.23'< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5710 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5710 level=INFO source=AngleFromString msg="[try to parse >15°23.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5715 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5715 level=INFO source=AngleFromString msg="[try to parse >15°23.23'< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5715 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5715 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5715 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5715 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05\"< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5715 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5715 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5715 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5715 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05\"< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5721 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5721 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5721 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5721 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05\"< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5721 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5721 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5721 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5721 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05\"< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5721 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5721 level=INFO source=AngleFromString msg="[try to parse >90.01< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5726 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5726 level=INFO source=AngleFromString msg="[try to parse >-15< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5737 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5737 level=INFO source=AngleFromString msg="[try to parse >0< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5742 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5742 level=INFO source=AngleFromString msg="[try to parse >90< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5742 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5742 level=INFO source=AngleFromString msg="[try to parse >90< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5742 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5742 level=INFO source=AngleFromString msg="[try to parse >-12.5< as angle]" [Nom]=Angle
+--- FAIL: TestLatitudeBoundariesAndDirection (0.00s)
+    --- FAIL: TestLatitudeBoundariesAndDirection/0 (0.00s)
+        Latitude_test.go:109: LatitudeFromString("0") : Latitude non valide
+    --- FAIL: TestLatitudeBoundariesAndDirection/90N (0.00s)
+        Latitude_test.go:109: LatitudeFromString("90N") : Latitude non valide
+    --- FAIL: TestLatitudeBoundariesAndDirection/90S (0.00s)
+        Latitude_test.go:109: LatitudeFromString("90S") : Latitude non valide
+    --- FAIL: TestLatitudeBoundariesAndDirection/-12.5 (0.00s)
+        Latitude_test.go:109: LatitudeFromString("-12.5") : Latitude non valide
+time=26/11/24-18:51:28.5747 level=INFO source=AngleFromString msg="[try to parse >15.25< as angle]" [Nom]=Angle
+--- FAIL: TestLongitudeStringAndAccessors (0.00s)
+    Longitude_coverage_test.go:14: Longitude non valide 15.25E
+time=26/11/24-18:51:28.5747 level=INFO source=AngleFromString msg="[try to parse >180< as angle]" [Nom]=Angle
+--- FAIL: TestLongitudeRadAtAntimeridian (0.00s)
+    Longitude_coverage_test.go:42: Longitude non valide 180E
+time=26/11/24-18:51:28.5747 level=INFO source=watchConfig msg="[Configuration des logs rechargée à chaud]" nouveau_niveau=DEBUG
+time=26/11/24-18:51:28.5753 level=INFO source=AngleFromString msg="[try to parse >15< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5753 level=INFO source=AngleFromString msg="[try to parse >15< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5753 level=INFO source=AngleFromString msg="[try to parse >15< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5758 level=INFO source=AngleFromString msg="[try to parse >15< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5758 level=INFO source=AngleFromString msg="[try to parse >15< as angle]" [Nom]=Angle
+--- FAIL: TestLongitudeFromStringOuestAlias (0.00s)
+    --- FAIL: TestLongitudeFromStringOuestAlias/O_15 (0.00s)
+        Longitude_coverage_test.go:83: LongitudeFromString("O 15") : Longitude non valide O 15
+    --- FAIL: TestLongitudeFromStringOuestAlias/O15 (0.00s)
+        Longitude_coverage_test.go:83: LongitudeFromString("O15") : Longitude non valide O15
+    --- FAIL: TestLongitudeFromStringOuestAlias/15O (0.00s)
+        Longitude_coverage_test.go:83: LongitudeFromString("15O") : Longitude non valide 15O
+    --- FAIL: TestLongitudeFromStringOuestAlias/15_O (0.00s)
+        Longitude_coverage_test.go:83: LongitudeFromString("15 O") : Longitude non valide 15 O
+    --- FAIL: TestLongitudeFromStringOuestAlias/o15 (0.00s)
+        Longitude_coverage_test.go:83: LongitudeFromString("o15") : Longitude non valide o15
+time=26/11/24-18:51:28.5758 level=INFO source=AngleFromString msg="[try to parse >1.2.3< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5763 level=INFO source=AngleFromString msg="[try to parse >181< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5763 level=INFO source=AngleFromString msg="[try to parse >-181< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5763 level=INFO source=AngleFromString msg="[try to parse >-15< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5763 level=INFO source=AngleFromString msg="[try to parse >15< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5763 level=INFO source=AngleFromString msg="[try to parse >15< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5763 level=INFO source=AngleFromString msg="[try to parse >-15< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5769 level=INFO source=AngleFromString msg="[try to parse >2.25< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5769 level=INFO source=AngleFromString msg="[try to parse >15.5< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5769 level=INFO source=AngleFromString msg="[try to parse >0< as angle]" [Nom]=Angle
+--- FAIL: TestLongitudeMarshalJSON (0.00s)
+    --- FAIL: TestLongitudeMarshalJSON/2.25E (0.00s)
+        Longitude_coverage_test.go:120: Longitude non valide 2.25E
+    --- FAIL: TestLongitudeMarshalJSON/15.5W (0.00s)
+        Longitude_coverage_test.go:120: Longitude non valide 15.5W
+    --- FAIL: TestLongitudeMarshalJSON/0 (0.00s)
+        Longitude_coverage_test.go:120: Longitude non valide 0
+time=26/11/24-18:51:28.5769 level=INFO source=AngleFromString msg="[try to parse >-15.5< as angle]" [Nom]=Angle
+--- FAIL: TestLongitudeUnmarshalJSON (0.00s)
+    Longitude_coverage_test.go:142: UnmarshalJSON() : Longitude non valide -15.5
+time=26/11/24-18:51:28.5774 level=INFO source=AngleFromString msg="[try to parse >181< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5774 level=INFO source=AngleFromString msg="[try to parse >-181< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5774 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5774 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5774 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5774 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5774 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5779 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5779 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5779 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5779 level=INFO source=AngleFromString msg="[try to parse >15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5779 level=INFO source=AngleFromString msg="[try to parse >-15.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5779 level=INFO source=AngleFromString msg="[try to parse >15.23°< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5779 level=INFO source=AngleFromString msg="[try to parse >15.23°< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5785 level=INFO source=AngleFromString msg="[try to parse >15.23°< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5785 level=INFO source=AngleFromString msg="[try to parse >15.23°< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5785 level=INFO source=AngleFromString msg="[try to parse >15.23°< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5785 level=INFO source=AngleFromString msg="[try to parse >15.23°< as angle]" [Nom]=Angle
+--- FAIL: TestCreateLongitudeFromString_Float (0.00s)
+    --- FAIL: TestCreateLongitudeFromString_Float/double_01#01 (0.00s)
+        Longitude_test.go:35: FromString(W 15.23) = -15.230000; attendu -15.230000
+    --- FAIL: TestCreateLongitudeFromString_Float/double_02#01 (0.00s)
+        Longitude_test.go:35: FromString(W15.23) = -15.230000; attendu -15.230000
+    --- FAIL: TestCreateLongitudeFromString_Float/double_03#01 (0.00s)
+        Longitude_test.go:35: FromString(15.23W) = -15.230000; attendu -15.230000
+    --- FAIL: TestCreateLongitudeFromString_Float/double_04#01 (0.00s)
+        Longitude_test.go:35: FromString(15.23 W) = -15.230000; attendu -15.230000
+    --- FAIL: TestCreateLongitudeFromString_Float/double_05#01 (0.00s)
+        Longitude_test.go:35: FromString( -15.23  ) = -15.230000; attendu -15.230000
+    --- FAIL: TestCreateLongitudeFromString_Float/double_20#03 (0.00s)
+        Longitude_test.go:35: FromString(W 15.23°) = -15.230000; attendu -15.230000
+    --- FAIL: TestCreateLongitudeFromString_Float/double_20#04 (0.00s)
+        Longitude_test.go:35: FromString(15.23°W) = -15.230000; attendu -15.230000
+    --- FAIL: TestCreateLongitudeFromString_Float/double_20#05 (0.00s)
+        Longitude_test.go:35: FromString(15.23° W) = -15.230000; attendu -15.230000
+time=26/11/24-18:51:28.5785 level=INFO source=AngleFromString msg="[try to parse >15°23.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5790 level=INFO source=AngleFromString msg="[try to parse >15°23.23'< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5790 level=INFO source=AngleFromString msg="[try to parse >15°23.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5790 level=INFO source=AngleFromString msg="[try to parse >15°23.23'< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5790 level=INFO source=AngleFromString msg="[try to parse >15°23.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5790 level=INFO source=AngleFromString msg="[try to parse >15°23.23'< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5790 level=INFO source=AngleFromString msg="[try to parse >15°23.23< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5795 level=INFO source=AngleFromString msg="[try to parse >15°23.23'< as angle]" [Nom]=Angle
+--- FAIL: TestCreateLongitudeFromString_DecimalDegree (0.00s)
+    --- FAIL: TestCreateLongitudeFromString_DecimalDegree/double_dec_11 (0.00s)
+        Longitude_test.go:57: FromString(W 15°23.23) = -15.387167; attendu -15.387167
+    --- FAIL: TestCreateLongitudeFromString_DecimalDegree/double_dec_11#01 (0.00s)
+        Longitude_test.go:57: FromString(W 15°23.23') = -15.387167; attendu -15.387167
+    --- FAIL: TestCreateLongitudeFromString_DecimalDegree/double_dec_11#02 (0.00s)
+        Longitude_test.go:57: FromString(15°23.23W) = -15.387167; attendu -15.387167
+    --- FAIL: TestCreateLongitudeFromString_DecimalDegree/double_dec_11#03 (0.00s)
+        Longitude_test.go:57: FromString(15°23.23'W) = -15.387167; attendu -15.387167
+time=26/11/24-18:51:28.5801 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5801 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05\"< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5806 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5806 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05\"< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5806 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5806 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05\"< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5811 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5811 level=INFO source=AngleFromString msg="[try to parse >15°23'05.05\"< as angle]" [Nom]=Angle
+--- FAIL: TestCreateLongitudeFromString_DecimalDegreMinute (0.00s)
+    --- FAIL: TestCreateLongitudeFromString_DecimalDegreMinute/double_dec_dec_01#02 (0.00s)
+        Longitude_test.go:80: FromString(W 15°23'05.05) = -15.384736; attendu -15.384736
+    --- FAIL: TestCreateLongitudeFromString_DecimalDegreMinute/double_dec_dec_02#02 (0.00s)
+        Longitude_test.go:80: FromString(W 15°23'05.05") = -15.384736; attendu -15.384736
+    --- FAIL: TestCreateLongitudeFromString_DecimalDegreMinute/double_dec_dec_01#03 (0.00s)
+        Longitude_test.go:80: FromString(15°23'05.05W) = -15.384736; attendu -15.384736
+    --- FAIL: TestCreateLongitudeFromString_DecimalDegreMinute/double_dec_dec_02#03 (0.00s)
+        Longitude_test.go:80: FromString(15°23'05.05"W) = -15.384736; attendu -15.384736
+time=26/11/24-18:51:28.5811 level=INFO source=AngleFromString msg="[try to parse >15.25< as angle]" [Nom]=Angle
+--- FAIL: TestLongitudeEqualsFromDeg (0.00s)
+    Longitude_test.go:89: Longitude non valide 15.25E
+time=26/11/24-18:51:28.5817 level=INFO source=AngleFromString msg="[try to parse >0< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5817 level=INFO source=AngleFromString msg="[try to parse >180< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5817 level=INFO source=AngleFromString msg="[try to parse >180< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5817 level=INFO source=AngleFromString msg="[try to parse >15.25< as angle]" [Nom]=Angle
+--- FAIL: TestLongitudeBoundariesAndDirection (0.00s)
+    --- FAIL: TestLongitudeBoundariesAndDirection/0 (0.00s)
+        Longitude_test.go:112: LongitudeFromString("0") : Longitude non valide 0
+    --- FAIL: TestLongitudeBoundariesAndDirection/180E (0.00s)
+        Longitude_test.go:112: LongitudeFromString("180E") : Longitude non valide 180E
+    --- FAIL: TestLongitudeBoundariesAndDirection/180W (0.00s)
+        Longitude_test.go:112: LongitudeFromString("180W") : Longitude non valide 180W
+    --- FAIL: TestLongitudeBoundariesAndDirection/15.25W (0.00s)
+        Longitude_test.go:112: LongitudeFromString("15.25W") : Longitude non valide 15.25W
+time=26/11/24-18:51:28.5817 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5822 level=INFO source=AngleFromString msg="[try to parse >48.5< as angle]" [Nom]=Angle
+--- FAIL: TestPositionStringAndAccessors (0.00s)
+    Position_coverage_test.go:12: Latitude non valide
+time=26/11/24-18:51:28.5822 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5822 level=INFO source=AngleFromString msg="[try to parse >91< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5827 level=INFO source=AngleFromString msg="[try to parse >2< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5827 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5827 level=INFO source=AngleFromString msg="[try to parse >48< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5827 level=INFO source=AngleFromString msg="[try to parse >181< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5827 level=INFO source=AngleFromString msg="[try to parse >2< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5827 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5833 level=INFO source=AngleFromString msg="[try to parse >48.5< as angle]" [Nom]=Angle
+--- FAIL: TestPositionJSONRoundTrip (0.00s)
+    Position_test.go:12: Latitude non valide
+time=26/11/24-18:51:28.5833 level=INFO source=LatitudeFromString msg=[Toto] [Nom]=Latitude
+time=26/11/24-18:51:28.5833 level=INFO source=AngleFromString msg="[try to parse >48.5< as angle]" [Nom]=Angle
+time=26/11/24-18:51:28.5833 level=INFO source=AngleFromString msg="[try to parse >2.25< as angle]" [Nom]=Angle
+FAIL
+coverage: 88.2% of statements
+FAIL	navapi/sfa/types	0.134s
+FAIL

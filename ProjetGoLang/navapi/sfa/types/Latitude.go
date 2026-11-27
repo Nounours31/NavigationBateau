@@ -10,10 +10,10 @@ import (
 	"strings"
 
 	"navapi/internal/private_types"
-	log "sfalogger/sfa/log"
+	"sfalogger/sfa/logger"
 )
 
-var logger slog.Logger = log.LoggerFactoryGetLogger("Latitude", slog.LevelInfo)
+var _log slog.Logger = logger.LoggerFactoryGetLogger("Latitude", slog.LevelInfo)
 
 // Contrat d'entrée : ce que VOTRE package exige pour fonctionner
 type ILatitude interface {
@@ -24,18 +24,9 @@ type sensLat struct { // unexported type users can't construct their own.
 	private_types.Sens
 }
 
-func (this *sensLat) String() string {
+func (this sensLat) String() string {
 	return this.Sens.String()
 }
-
-var (
-	N sensLat = sensLat{
-		Sens: private_types.Nord,
-	}
-	S sensLat = sensLat{
-		Sens: private_types.Sud,
-	}
-)
 
 type Latitude struct {
 	_val *private_types.Angle
@@ -46,55 +37,100 @@ func (this *Latitude) Angle() *private_types.Angle {
 	return this._val
 }
 
+func (this *Latitude) SetAngle(x *private_types.Angle) *Latitude {
+	if x.Deg() < 0 {
+		this.SetSens(S)
+	} else {
+		this.SetSens(N)
+	}
+	this._val = x.SetDeg(math.Abs(x.Deg()))
+	this.Normalise()
+	return this
+}
+
+func (this *Latitude) Rad() float64 {
+	var retour float64 = this.Deg() * private_types.DEG2RAD
+	return retour
+}
+
 func (this *Latitude) Deg() float64 {
-	var retour float64 = 0.0
-	retour = this.sensLat.Value() * this._val.Deg()
+	var retour float64 = this.Angle().Deg() * this.Sens().Value()
 	return retour
 }
 
-func (this *Latitude) Sec() float64 {
-	var retour float64 = 0.0
-	retour = this.sensLat.Value() * this._val.Sec()
-	return retour
+func (this *Latitude) SetDeg(x float64) *Latitude {
+	if x < 0 {
+		this.SetSens(S)
+	} else {
+		this.SetSens(N)
+	}
+	this.Angle().SetDeg(math.Abs(x))
+	this.Normalise()
+	return this
 }
 
-func (this *Latitude) equalsInDeg(o float64) bool {
-	var angle = private_types.NewAngleromAngle(this._val)
-	angle = angle.SetDeg(angle.Deg() * this.Value())
-	return angle.EqualsFromDeg(o)
+func (this *Latitude) Equals(o *Latitude) bool {
+	if this.Sens() != o.Sens() {
+		return false
+	}
+	return this.Angle().Equals(o.Angle())
 }
 
 func (this *Latitude) String() string {
-	return fmt.Sprintf("%s %s", this.Sens.String(), this._val.String())
+	return fmt.Sprintf("%.2f° (%s)", this.Deg(), this.Angle().StringAvecSens(this.Sens().String()))
 }
 
-func NewLatitude(valAsSec float64, sens sensLat) *Latitude {
+func NewLatitude() *Latitude {
 	var retour Latitude = Latitude{
-		_val:    private_types.NewAngle(valAsSec),
-		sensLat: sens,
+		_val:    private_types.NewAngle(),
+		sensLat: N,
 	}
 	return &retour
 }
 
+func (this *Latitude) Normalise() *Latitude {
+	this.Angle().SetDeg(math.Abs(this.Deg()))
+
+	if this.Angle().Deg() > 180.0 {
+		panic("Latitude > 180")
+	}
+
+	for this.Angle().Deg() > 90.0 {
+		this.Angle().SetDeg(90 - (this.Angle().Deg() - 90.0))
+	}
+	if this.Angle().Deg() < 0.0 {
+		panic("Latitude < 0")
+	}
+	return this
+}
+
+func (this *Latitude) SetSens(s sensLat) *Latitude {
+	this.sensLat = s
+	return this
+}
+
+func (this Latitude) Sens() sensLat {
+	return this.sensLat
+}
+
 func LatitudeFromString(val string) (*Latitude, error) {
-	logger.Info("Toto")
-	var lat *Latitude = NewLatitude(0, N)
-	var err error = nil
+	_log.Info("Toto")
+	var lat *Latitude = NewLatitude()
+	var err error = fmt.Errorf("Latitude non valide")
 
 	regExpAngle, _ := regexp.Compile(`^\s*([NnSs])?\s*([\+\-0-9°'".,\s]+)\s*([NnSs])?\s*$`)
 	if regExpAngle.MatchString(val) {
 		matches := regExpAngle.FindAllStringSubmatch(val, -1)
 
 		for _, match := range matches {
-			var coef float64 = 1.0
-			var hasSens bool = false
 			// suppression des ' ' dans le chiffre
+			var sens1 *sensLat = nil
 			value := strings.ReplaceAll(match[1], " ", "")
-			if strings.ToLower(value) == "n" || strings.ToLower(value) == "s" {
-				if strings.ToLower(value) == "s" {
-					coef = -1.0
-				}
-				hasSens = true
+			if strings.ToLower(value) == "s" {
+				sens1 = &S
+			}
+			if strings.ToLower(value) == "n" {
+				sens1 = &N
 			}
 
 			// suppression des ' ' dans le chiffre
@@ -108,30 +144,46 @@ func LatitudeFromString(val string) (*Latitude, error) {
 				err = fmt.Errorf("Angle > 90° (%s)- KO ", val)
 				return lat, err
 			}
-			if (a.Deg() < 0.0) && (hasSens) {
+			if (a.Deg() < 0.0) && (sens1 != nil) {
 				err = fmt.Errorf("On ne peut pas avoir sens et signe : %s", val)
 				return lat, err
-			} else if a.Deg() < 0.0 {
-				coef = -1.0
-				a.SetDeg(-1.0 * a.Deg())
-				hasSens = true
 			}
 
+			var sens2 *sensLat = nil
 			value = strings.ReplaceAll(match[3], " ", "")
-			if (hasSens) && (strings.ToLower(value) == "n" || strings.ToLower(value) == "s") {
+			if strings.ToLower(value) == "s" {
+				sens2 = &S
+			}
+			if strings.ToLower(value) == "n" {
+				sens2 = &N
+			}
+			if (a.Deg() < 0.0) && (sens2 != nil) {
 				err = fmt.Errorf("On ne peut pas avoir sens et signe : %s", val)
 				return lat, err
 			}
-
-			if strings.ToLower(value) == "s" {
-				coef = -1.0
+			if sens1 != nil && sens2 != nil && *sens1 != *sens2 {
+				err = fmt.Errorf("On ne peut pas avoir sens et signe : %s", val)
+				return lat, err
 			}
 
 			var sens sensLat = N
-			if coef < 0 {
-				sens = S
+			if sens1 != nil {
+				sens = *sens1
 			}
-			lat = NewLatitude(a.Sec(), sens)
+			if sens2 != nil {
+				sens = *sens2
+			}
+			if a.Deg() < 0.0 {
+				sens = S
+				a.SetDeg(math.Abs(a.Deg()))
+			}
+
+			if sens == S {
+				a.SetDeg(-1.0 * math.Abs(a.Deg()))
+			}
+			lat = NewLatitude()
+			lat.SetAngle(a)
+			err = nil
 		}
 	}
 	return lat, err

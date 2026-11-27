@@ -1,0 +1,73 @@
+{
+   "checksum": "7f8140e8a42d9047dbad6c449dc39c5a",
+   "roots": {
+      "bookmark_bar": {
+         "children": [ {
+            "date_added": "13184264606345598",
+            "date_last_used": "0",
+            "guid": "463fa5e8-11a9-4458-938c-d47b801c8c86",
+            "id": "6",
+            "name": "The News In Cartoons",
+            "show_icon": false,
+            "source": "sync",
+            "type": "url",
+            "url": "https://www.msn.com/en-us/news/opinion/the-news-in-cartoons/ss-AAylz6W?ocid=spartandhp",
+            "visit_count": 0
+         }, {
+            "date_added": "13184263540624990",
+            "date_last_used": "0",
+            "guid": "6813cdaf-be37-4523-b007-116fa2770010",
+            "id": "7",
+            "name": "3DPassport - Login",
+            "show_icon": false,
+            "source": "sync",
+            "type": "url",
+            "url": "https://eu1-dsi-iam.3dexperience.3ds.com/login",
+            "visit_count": 0
+         } ],
+         "date_added": "13440192474050328",
+         "date_last_used": "0",
+         "date_modified": "13184264606345598",
+         "guid": "0bc5d13f-2cba-5d74-951f-3f233fe6c908",
+         "id": "1",
+         "name": "Favorites bar",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "other": {
+         "children": [  ],
+         "date_added": "13440192474050328",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "82b081ec-3dd3-529c-8475-ab6c344590dd",
+         "id": "2",
+         "name": "Other favorites",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "synced": {
+         "children": [  ],
+         "date_added": "13440192474050328",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "4cf2e351-0e85-532b-bb37-df045d8f8d0f",
+         "id": "3",
+         "name": "Mobile favorites",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "workspaces_v2": {
+         "children": [  ],
+         "date_added": "13440192474050328",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "75aa6670-344f-549d-b742-660f029506ab",
+         "id": "4",
+         "name": "Workspaces",
+         "source": "unknown",
+         "type": "folder"
+      }
+   },
+   "sync_metadata": "CpsBCh4IiIECEghy/yoZogEAACoOEAAYASAAKAQwADgAQAASABpYSC9JME55TUYvYm1nTDlhdFBYU1NrVDMvcWJMdjRRNzdjQ1QxcWQ1SFErUW1TVlRLMG9sWG9JTzNmWTlMSXFlZzgxVlRwRVplaVQyWTZSbm5hWDZCb1E9PSoYbmJjWmN0NHBKRCtsWm1wZCtrVlVUdz09SAOgBgwSjAEIAhKHAQocWWNTVG9udkVTUHdxQ3M0TDJjclZodjY4TDk4PRIkYWYwM2M0YWYtMTE3ZS01N2Q3LWEyZGItMWU4ZTkxYWFmZDE4GAAgACgAMN3Qnc6PLziejbHbny9Ano2x258vShxvUFZraHdCUmJWNjVLQ1dSMitJT05IV29PdTg9ZQAAAADCPgJgABKMAQgEEocBChx3UkJyWkwrNlBBOWF2S2dqTlA3SlhETGNmdnM9EiQ3ZmFmOGU3NC04MDAxLTUwNDMtODEwNi1lMDVlMmI4OTljM2EYACAAKAAwu+uP/pU0OPfuj/6VNED37o/+lTRKHG5teDY1c1FEdnhJOFRnRWV2K0ErbnR0b1NuND1lAAAAAMI+AmAAEqwBCAcSpwEKHCt4cDZmUVVnMGRmNFZFYWE2SUw0SnVMVHgrOD0SJDY4MTNjZGFmLWJlMzctNDUyMy1iMDA3LTExNmZhMjc3MDAxMBgAIAAoADDT6em9wC840JSx258vQNCUsdufL0ocazBRQUFSWVFFTXJtU2JNS0FjQ3JGUWRIeDVZPVoeIhxkOXl0TURZTDcwWDdOa0tZVGVyd0tYQnVtaWs9ZSEcJUHCPgJgBRKMAQgBEocBChx5eEovNmZ2a2VjcjdrcDVFUXpCNHRXTHBkYkU9EiRmNDIxN2YyMC05ZWVkLTUwOTctODRlOS05Njg4OWFmYjAzZmQYACAAKAAwwtCdzo8vONmLsdufL0DZi7Hbny9KHGFSQ1dMZ2hGOWI1SW5xS0lEdnVKL2p2UWtGYz1lAAAAAMI+AmAAEqwBCAYSpwEKHEcrYVg3OU5DakxXdUx5UXJSaXJ5WU1qeVhpbz0SJDQ2M2ZhNWU4LTExYTktNDQ1OC05MzhjLWQ0N2I4MDFjOGM4NhgAIAAoADDT6em9wC84yZax258vQMmWsdufL0ocR1Z6YTltZi9WMjQ5bHA2Q0oyRXJLRVZWNmNVPVoeIhxaUDVBYmlkQ1FJMDlZdkEzWVArZ2FaODlKSkk9ZTJ0VSPCPgJgBRKMAQgDEocBChxuamdEdTg4ZUNydlhwODZwRDdmSEdjcUZwODg9EiQ3ZjRiMGExMC0xYWI1LTU0NzktOTA0OC0yMjRkNDU1YTcxZjIYACAAKAAw0NGdzo8vONuRsdufL0DbkbHbny9KHHl6TkIwMWNuNTRBN2NSVTB1VCsvUGdtVHRVbz1lAAAAAMI+AmAAMAA4AA==",
+   "version": 1
+}

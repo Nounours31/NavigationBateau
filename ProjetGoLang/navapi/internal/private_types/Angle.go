@@ -12,17 +12,10 @@ import (
 	"strconv"
 	"strings"
 
-	log "sfalogger/sfa/log"
+	"sfalogger/sfa/logger"
 )
 
-var _log slog.Logger = log.LoggerFactoryGetLogger("Angle", slog.LevelInfo)
-
-const (
-	DEG2SEC       = 3600.0
-	MIN2SEC       = 60.0
-	DEG2RAD       = math.Pi / 180.0
-	ANGLE_EPSILON = 1e-3
-)
+var _log slog.Logger = logger.LoggerFactoryGetLogger("Angle", slog.LevelInfo)
 
 type Angle struct {
 	_asSecondes float64
@@ -30,7 +23,12 @@ type Angle struct {
 
 // AsDeg returns the angle in decimal degrees.
 func (this *Angle) Deg() float64 {
-	return this._asSecondes / DEG2SEC
+	return this.Sec() / DEG2SEC
+}
+
+// AsRad returns the angle in radians.
+func (this *Angle) Rad() float64 {
+	return this.Deg() * DEG2RAD
 }
 
 // AsSec returns the angle in arcseconds.
@@ -40,13 +38,14 @@ func (this *Angle) Sec() float64 {
 
 // Deg sets the angle from decimal degrees.
 func (this *Angle) SetDeg(deg float64) *Angle {
-	this._asSecondes = deg * 3600.0
+	this.SetSecondes(deg * 3600.0)
 	return this
 }
 
-// AsRad returns the angle in radians.
-func (this *Angle) Rad() float64 {
-	return this.Deg() * DEG2RAD
+// Deg sets the angle from decimal degrees.
+func (this *Angle) SetSecondes(x float64) *Angle {
+	this._asSecondes = x
+	return this
 }
 
 // Normalize adjusts the angle to the range [0, 360] degrees.
@@ -63,7 +62,7 @@ func (this *Angle) Normalize() *Angle {
 
 // Equals reports whether two angles differ by less than ANGLE_EPSILON arcseconds.
 func (this *Angle) Equals(o *Angle) bool {
-	return this.EqualsFromDeg(o._asSecondes * 3600.0)
+	return this.EqualsFromDeg(o.Deg())
 }
 
 // EqualsInDeg reports whether the angle equals the given decimal-degree value.
@@ -75,13 +74,33 @@ func (this *Angle) EqualsFromDeg(o float64) bool {
 }
 
 func (this *Angle) String() string {
-	return fmt.Sprintf("%f °", this.Deg())
+	return this.StringAvecSens("")
+}
+
+func (this *Angle) StringAvecSens(sens string) string {
+	if sens == "" {
+		sens = ""
+	} else {
+		sens = sens + " "
+	}
+	sec := this.Sec()
+	coef := 1
+	if sec < 0.0 {
+		coef = -1
+	}
+	sec = math.Abs(sec)
+	fDeg := sec / DEG2SEC
+	iDeg := int(fDeg)
+	fMin := sec/MIN2SEC - float64(iDeg)*DEG2MIN
+	iMin := int(fMin)
+	fSec := sec - float64(iDeg)*DEG2SEC - float64(iMin)*MIN2SEC
+	return fmt.Sprintf("%s%.2f° [%s%d°%.2f'] (%s%d°%d'%.2f\")", sens, float64(coef)*fDeg, sens, coef*iDeg, fMin, sens, coef*iDeg, iMin, fSec)
 }
 
 // NewAngle creates an angle from a value in arcseconds.
-func NewAngle(valAsSec float64) *Angle {
+func NewAngle() *Angle {
 	var a Angle = Angle{
-		_asSecondes: valAsSec,
+		_asSecondes: 0,
 	}
 	return &a
 }
@@ -121,7 +140,7 @@ func AngleFromString(val string) (*Angle, error) {
 		matches := regExpDegMinDecimal.FindAllStringSubmatch(val, -1)
 		a, err = angleFromString_angledecimaldegmin(matches)
 	} else {
-		a = NewAngle(0)
+		a = NewAngle()
 		err = fmt.Errorf("Impossible de decder %s", val)
 	}
 
@@ -143,28 +162,30 @@ func angleFromString_angledecimaldegmin(matches [][]string) (*Angle, error) {
 		valasDeg, errConv := strconv.ParseFloat(value, 64)
 		if errConv != nil {
 			err = errConv
-			return NewAngle(0), err
+			return NewAngle(), err
 		}
 
 		value = strings.ReplaceAll(match[3], " ", "")
 		valasminute, errMin := strconv.ParseFloat(value, 64)
 		if errMin != nil {
 			err = errMin
-			return NewAngle(0), err
+			return NewAngle(), err
 		}
 
 		value = strings.ReplaceAll(match[4], " ", "")
 		valasseconde, errsec := strconv.ParseFloat(value, 64)
 		if errsec != nil {
 			err = errsec
-			return NewAngle(0), err
+			return NewAngle(), err
 		}
 
 		if (i + 1) == len(matches) {
-			return NewAngle(coef * (valasDeg*DEG2SEC + valasminute*MIN2SEC + valasseconde)), nil
+			retour := NewAngle()
+			retour.SetSecondes(coef * (valasDeg*DEG2SEC + valasminute*MIN2SEC + valasseconde))
+			return retour, nil
 		}
 	}
-	return NewAngle(0), fmt.Errorf("impossible de decoder l'angle")
+	return NewAngle(), fmt.Errorf("impossible de decoder l'angle")
 }
 
 func angleFromString_angledecimal(matches [][]string) (*Angle, error) {
@@ -182,20 +203,22 @@ func angleFromString_angledecimal(matches [][]string) (*Angle, error) {
 		valasDeg, errConv := strconv.ParseFloat(value, 64)
 		if errConv != nil {
 			err = errConv
-			return NewAngle(0), err
+			return NewAngle(), err
 		}
 
 		value = strings.ReplaceAll(match[3], " ", "")
 		valasminute, errMin := strconv.ParseFloat(value, 64)
 		if errMin != nil {
 			err = errMin
-			return NewAngle(0), err
+			return NewAngle(), err
 		}
 
-		return NewAngle(coef * (valasDeg*DEG2SEC + valasminute*MIN2SEC)), nil
+		retour := NewAngle()
+		retour.SetSecondes(coef * (valasDeg*DEG2SEC + valasminute*MIN2SEC))
+		return retour, nil
 	}
 
-	return NewAngle(0), fmt.Errorf("impossible de decoder l'angle")
+	return NewAngle(), fmt.Errorf("impossible de decoder l'angle")
 }
 
 func angleFromString_anglefloatant(matches [][]string) (*Angle, error) {
@@ -212,11 +235,13 @@ func angleFromString_anglefloatant(matches [][]string) (*Angle, error) {
 
 		if errConv != nil {
 			err = errConv
-			return NewAngle(0), err
+			return NewAngle(), err
 		}
-		return NewAngle(valasDeg * DEG2SEC), nil
+		retour := NewAngle()
+		retour.SetSecondes(valasDeg * DEG2SEC)
+		return retour, nil
 	}
-	return NewAngle(0), fmt.Errorf("impossible de decoder l'angle")
+	return NewAngle(), fmt.Errorf("impossible de decoder l'angle")
 }
 
 func (a Angle) MarshalJSON() ([]byte, error) {

@@ -6,7 +6,8 @@ import (
 )
 
 func TestPublicAngleAPI(t *testing.T) {
-	angle := private_types.NewAngle(15.5 * 3600)
+	angle := private_types.NewAngle()
+	angle.SetDeg(15.5)
 	if got := angle.Deg(); got != 15.5 {
 		t.Fatalf("AsDeg() = %v, want 15.5", got)
 	}

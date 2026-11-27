@@ -8,11 +8,16 @@ import (
 
 func main() {
 	// Paris
-	var p1 *types.Position = types.NewPosition(types.NewLatitude(48.8566, types.N), types.NewLongitude(2.3522, types.E))
-	var p2 *types.Position = types.NewPosition(types.NewLatitude(43.2965, types.N), types.NewLongitude(5.3698, types.E))
+	var p1 *types.Position = types.NewPosition(
+		types.NewLatitude().SetDeg(48.8566).SetSens(types.N),
+		types.NewLongitude().SetDeg(2.3522).SetSens(types.E))
 
-	d, _ := api.DistanceLoxoDromique(*p1, *p2)
+	var p2 *types.Position = types.NewPosition(
+		types.NewLatitude().SetDeg(43.2965).SetSens(types.N),
+		types.NewLongitude().SetDeg(5.3698).SetSens(types.E))
 
-	fmt.Printf("Distance : %.2f km\n", d)
-	fmt.Printf("Distance : %.2f mètres\n", d*1000)
+	d := api.CalculateNavigation(*p1, *p2)
+
+	fmt.Printf("Distance : %.2f km\n", d.Loxo().Distance())
+	fmt.Printf("Distance : %.2f mètres\n", d.Loxo().Distance())
 }
