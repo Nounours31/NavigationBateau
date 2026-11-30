@@ -166,5 +166,36 @@ button { font-family: inherit; }
 .permis-table tr.total td { border-top: 2px solid var(--navy); background: #f8fafc; }
 .permis-table small { color: var(--muted); }
 .pt-badge { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: #c026d3; color: #fff; font-weight: 700; font-size: 0.75rem; align-items: center; justify-content: center; }
-.legal { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
-.legal p { margin: 0.3rem 0; }
+.permis-settings h3 { margin: 0; color: var(--navy); font-size: 1.05rem; }
+.permis-panel > summary { cursor: pointer; color: var(--navy); font-size: 1.05rem; font-weight: 700; }
+.permis-panel[open] > summary { margin-bottom: 0.65rem; }
+.permis-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.7rem; }
+.permis-settings-heading { display: block; margin-top: 0.7rem; color: var(--navy); font-size: 0.86rem; }
+.permis-settings-grid label, .permis-fix-row label { display: grid; gap: 0.25rem; color: var(--muted); font-size: 0.78rem; }
+.permis-settings-grid input, .permis-fix-row input { box-sizing: border-box; width: 100%; min-width: 0; padding: 0.4rem; }
+.permis-fix-row { border-top: 1px solid #e2e8f0; margin-top: 0.7rem; padding-top: 0.7rem; }
+.permis-fix-coordinates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.45rem; }
+.permis-fix-bearing { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: end; margin-top: 0.45rem; }
+.permis-fix-bearing .btn { padding: 7px 9px; white-space: nowrap; }
+.permis-map.selecting-fix, .permis-map.selecting-route-point { cursor: crosshair; }
+.permis-fix-landmark span, .permis-fix-position span { display: flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,0.5); color: #fff; font-weight: 700; }
+.permis-fix-landmark span { background: #0284c7; }
+.permis-fix-position span { width: 30px; height: 30px; background: #111827; }
+.permis-course-point { border-top: 1px solid #e2e8f0; margin-top: 0.7rem; padding-top: 0.7rem; }
+.permis-course-point .btn { margin-top: 0.45rem; padding: 7px 9px; }
+.permis-course-speed { max-width: 180px; margin-top: 0.8rem; }
+.permis-course-primary { color: var(--navy); font-size: 1.05rem; }
+.permis-vector-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; margin: 0.6rem 0; font-size: 0.75rem; color: var(--muted); }
+.permis-vector-legend span { display: inline-flex; gap: 0.3rem; align-items: center; }
+.permis-vector-legend i { width: 18px; height: 3px; display: inline-block; }
+.permis-legend-ground-route { background: repeating-linear-gradient(to right, rgba(2,132,199,0.5) 0 5px, transparent 5px 8px); }
+.permis-legend-ground { background: #0284c7; }
+.permis-legend-surface { background: repeating-linear-gradient(to right, #f59e0b 0 6px, transparent 6px 9px); }
+.permis-legend-current { background: #16a34a; }
+.permis-course-marker span, .permis-course-vector-point span { display: flex; width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,0.5); color: #fff; font-size: 0.8rem; font-weight: 700; background: #0284c7; }
+.permis-course-arrival span { background: #c026d3; }
+.permis-course-vector-point span { width: 24px; height: 24px; background: #f59e0b; color: #172554; }
+.permis-course-ground-point span { display: flex; width: 32px; height: 24px; align-items: center; justify-content: center; border: 2px solid #fff; border-radius: 6px; background: #0284c7; color: #fff; box-shadow: 0 1px 5px rgba(0,0,0,0.5); font-size: 0.68rem; font-weight: 700; }
+.permis-current-arrow span { display: flex; width: 26px; height: 26px; align-items: center; justify-content: center; color: #15803d; font-size: 1.65rem; font-weight: 800; text-shadow: 0 1px 3px #fff, 0 0 4px #fff; transform-origin: center; }
+.leaflet-tooltip.permis-bearing-label { padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 4px; background: rgba(255,255,255,0.94); color: #0f172a; font-size: 0.72rem; font-weight: 700; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+.permis-course-actions { margin-top: 0.4rem; }
