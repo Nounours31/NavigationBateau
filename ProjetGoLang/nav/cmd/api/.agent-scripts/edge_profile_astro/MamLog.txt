@@ -1,0 +1,88 @@
+[2026-12-02T10:36:24.336Z] [INFO] ========================================================================================================================
+[2026-12-02T10:36:24.336Z] [INFO] Initializing MAM Client.
+App: com.microsoft.edge 158.0.4370.45
+SDK: 2.4.33.6
+OS: windows 10.0.26100.9974
+DeviceType: Desktop
+Manufacturer: Dell Inc.
+Model: Precision 5820 Tower
+Telemetry: yes
+Managed device support: enabled
+[2026-12-02T10:36:24.343Z] [INFO] Telemetry session 751ced70-3002-44e9-94e3-0c0a05db8722.
+[2026-12-02T10:36:24.348Z] [INFO] ECS client initialized.
+[2026-12-02T10:36:24.349Z] [INFO] Initializing cache (v1).
+[2026-12-02T10:36:24.349Z] [INFO] Started ECS service request processing.
+[2026-12-02T10:36:24.351Z] [INFO] Flight configuration defaults:
+{"924da161-897f-4061-ad83-eca72d58a16e_0":{"source":0,"value":false},"DesktopMAM_Canary":{"source":0,"value":0},"f9fec151-8ff5-437c-a028-0e92e9878d8d_0":{"source":0,"value":false},"f9fec151-8ff5-437c-a028-0e92e9878d8d_1":{"source":0,"value":false}}
+[2026-12-02T10:36:24.351Z] [INFO] Registered Flight Client FlightClientId:6a1b553f-06f8-43f5-8e14-2f7a7e4c3a01 with new flight key a40214cd-2cc8-46fd-ba58-38f79ccfd01a.
+[2026-12-02T10:36:24.351Z] [INFO] Fetching flight data for flight key a40214cd-2cc8-46fd-ba58-38f79ccfd01a...
+[2026-12-02T10:36:24.428Z] [INFO] Flight data fetch for flight key a40214cd-2cc8-46fd-ba58-38f79ccfd01a succeeded. (EcsCorrelationId:Ref A: B20C0C4ED4674445AAA8E4DA6F1B3CF3 Ref B: LON281181711036 Ref C: 2026-12-02T10:36:24Z)
+[2026-12-02T10:36:24.428Z] [INFO] Scheduling next ECS request for flight key a40214cd-2cc8-46fd-ba58-38f79ccfd01a at 2026-12-02T11:36:24.428Z.
+[2026-12-02T10:36:24.428Z] [INFO] Application flight configuration updated:
+{"924da161-897f-4061-ad83-eca72d58a16e_0":{"source":0,"value":false},"DesktopMAM_Canary":{"source":1,"value":1},"f9fec151-8ff5-437c-a028-0e92e9878d8d_0":{"source":0,"value":false},"f9fec151-8ff5-437c-a028-0e92e9878d8d_1":{"source":0,"value":false}}
+[2026-12-02T10:37:15.872Z] [INFO] ========================================================================================================================
+[2026-12-02T10:37:15.873Z] [INFO] Initializing MAM Client.
+App: com.microsoft.edge 158.0.4370.45
+SDK: 2.4.33.6
+OS: windows 10.0.26100.9974
+DeviceType: Desktop
+Manufacturer: Dell Inc.
+Model: Precision 5820 Tower
+Telemetry: yes
+Managed device support: enabled
+[2026-12-02T10:37:15.883Z] [INFO] Telemetry session 6c0f4a7c-1a89-43ab-8f04-68e342a8b37e.
+[2026-12-02T10:37:15.904Z] [INFO] ECS client initialized.
+[2026-12-02T10:37:15.905Z] [INFO] Reinitialized cache (v1).
+[2026-12-02T10:37:15.905Z] [INFO] Flight configuration defaults:
+{"924da161-897f-4061-ad83-eca72d58a16e_0":{"source":0,"value":false},"DesktopMAM_Canary":{"source":0,"value":0},"f9fec151-8ff5-437c-a028-0e92e9878d8d_0":{"source":0,"value":false},"f9fec151-8ff5-437c-a028-0e92e9878d8d_1":{"source":0,"value":false}}
+[2026-12-02T10:37:15.905Z] [INFO] Registered Flight Client FlightClientId:6a1b553f-06f8-43f5-8e14-2f7a7e4c3a01 with new flight key 9d41a1b8-50e8-4682-851b-b8d6e4dc6027.
+[2026-12-02T10:37:15.907Z] [INFO] Started ECS service request processing.
+[2026-12-02T10:37:15.908Z] [INFO] Fetching flight data for flight key 9d41a1b8-50e8-4682-851b-b8d6e4dc6027...
+[2026-12-02T10:37:18.395Z] [INFO] Flight data fetch for flight key 9d41a1b8-50e8-4682-851b-b8d6e4dc6027 succeeded. (EcsCorrelationId:Ref A: ACE445AE4549480AAA5E94FE23FDBA3C Ref B: LON281181703042 Ref C: 2026-12-02T10:37:18Z)
+[2026-12-02T10:37:18.395Z] [INFO] Scheduling next ECS request for flight key 9d41a1b8-50e8-4682-851b-b8d6e4dc6027 at 2026-12-02T11:37:18.395Z.
+[2026-12-02T10:37:18.395Z] [INFO] Application flight configuration updated:
+{"924da161-897f-4061-ad83-eca72d58a16e_0":{"source":0,"value":false},"DesktopMAM_Canary":{"source":1,"value":1},"f9fec151-8ff5-437c-a028-0e92e9878d8d_0":{"source":0,"value":false},"f9fec151-8ff5-437c-a028-0e92e9878d8d_1":{"source":0,"value":false}}
+[2026-12-02T10:47:19.207Z] [INFO] ========================================================================================================================
+[2026-12-02T10:47:19.207Z] [INFO] Initializing MAM Client.
+App: com.microsoft.edge 158.0.4370.45
+SDK: 2.4.33.6
+OS: windows 10.0.26100.9974
+DeviceType: Desktop
+Manufacturer: Dell Inc.
+Model: Precision 5820 Tower
+Telemetry: yes
+Managed device support: enabled
+[2026-12-02T10:47:19.216Z] [INFO] Telemetry session f207c81f-6958-473c-a45e-0935bcd56d5d.
+[2026-12-02T10:47:19.236Z] [INFO] ECS client initialized.
+[2026-12-02T10:47:19.236Z] [INFO] Reinitialized cache (v1).
+[2026-12-02T10:47:19.237Z] [INFO] Flight configuration defaults:
+{"924da161-897f-4061-ad83-eca72d58a16e_0":{"source":0,"value":false},"DesktopMAM_Canary":{"source":0,"value":0},"f9fec151-8ff5-437c-a028-0e92e9878d8d_0":{"source":0,"value":false},"f9fec151-8ff5-437c-a028-0e92e9878d8d_1":{"source":0,"value":false}}
+[2026-12-02T10:47:19.237Z] [INFO] Registered Flight Client FlightClientId:6a1b553f-06f8-43f5-8e14-2f7a7e4c3a01 with new flight key 2e7ae2eb-3861-4a5b-bffd-77b68569b540.
+[2026-12-02T10:47:19.238Z] [INFO] Started ECS service request processing.
+[2026-12-02T10:47:19.238Z] [INFO] Fetching flight data for flight key 2e7ae2eb-3861-4a5b-bffd-77b68569b540...
+[2026-12-02T10:47:21.717Z] [INFO] Flight data fetch for flight key 2e7ae2eb-3861-4a5b-bffd-77b68569b540 succeeded. (EcsCorrelationId:Ref A: 0A2955202C794F08BF36AB44AB8BA06F Ref B: LON281181710025 Ref C: 2026-12-02T10:47:21Z)
+[2026-12-02T10:47:21.717Z] [INFO] Scheduling next ECS request for flight key 2e7ae2eb-3861-4a5b-bffd-77b68569b540 at 2026-12-02T11:47:21.717Z.
+[2026-12-02T10:47:21.717Z] [INFO] Application flight configuration updated:
+{"924da161-897f-4061-ad83-eca72d58a16e_0":{"source":0,"value":false},"DesktopMAM_Canary":{"source":1,"value":1},"f9fec151-8ff5-437c-a028-0e92e9878d8d_0":{"source":0,"value":false},"f9fec151-8ff5-437c-a028-0e92e9878d8d_1":{"source":0,"value":false}}
+[2026-12-02T10:47:37.898Z] [INFO] ========================================================================================================================
+[2026-12-02T10:47:37.899Z] [INFO] Initializing MAM Client.
+App: com.microsoft.edge 158.0.4370.45
+SDK: 2.4.33.6
+OS: windows 10.0.26100.9974
+DeviceType: Desktop
+Manufacturer: Dell Inc.
+Model: Precision 5820 Tower
+Telemetry: yes
+Managed device support: enabled
+[2026-12-02T10:47:37.906Z] [INFO] Telemetry session 088a456c-f482-4b8c-afef-9c25d0d44b02.
+[2026-12-02T10:47:37.919Z] [INFO] ECS client initialized.
+[2026-12-02T10:47:37.919Z] [INFO] Started ECS service request processing.
+[2026-12-02T10:47:37.920Z] [INFO] Reinitialized cache (v1).
+[2026-12-02T10:47:37.920Z] [INFO] Flight configuration defaults:
+{"924da161-897f-4061-ad83-eca72d58a16e_0":{"source":0,"value":false},"DesktopMAM_Canary":{"source":0,"value":0},"f9fec151-8ff5-437c-a028-0e92e9878d8d_0":{"source":0,"value":false},"f9fec151-8ff5-437c-a028-0e92e9878d8d_1":{"source":0,"value":false}}
+[2026-12-02T10:47:37.920Z] [INFO] Registered Flight Client FlightClientId:6a1b553f-06f8-43f5-8e14-2f7a7e4c3a01 with new flight key f2446d56-e4c8-4bef-8cbf-99addd1bf1e0.
+[2026-12-02T10:47:37.920Z] [INFO] Fetching flight data for flight key f2446d56-e4c8-4bef-8cbf-99addd1bf1e0...
+[2026-12-02T10:47:40.360Z] [INFO] Flight data fetch for flight key f2446d56-e4c8-4bef-8cbf-99addd1bf1e0 succeeded. (EcsCorrelationId:Ref A: 950CEABE557348739A48F94A85B52C04 Ref B: LON281181711054 Ref C: 2026-12-02T10:47:40Z)
+[2026-12-02T10:47:40.360Z] [INFO] Scheduling next ECS request for flight key f2446d56-e4c8-4bef-8cbf-99addd1bf1e0 at 2026-12-02T11:47:40.360Z.
+[2026-12-02T10:47:40.360Z] [INFO] Application flight configuration updated:
+{"924da161-897f-4061-ad83-eca72d58a16e_0":{"source":0,"value":false},"DesktopMAM_Canary":{"source":1,"value":1},"f9fec151-8ff5-437c-a028-0e92e9878d8d_0":{"source":0,"value":false},"f9fec151-8ff5-437c-a028-0e92e9878d8d_1":{"source":0,"value":false}}

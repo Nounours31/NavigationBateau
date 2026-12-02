@@ -1,0 +1,6 @@
+2026/12/02-11:47:23.956 5324 Reusing MANIFEST E:\git\ProjetGoLang\nav\cmd\api\.agent-scripts\edge_profile_astro\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/12/02-11:47:23.957 5324 Recovering log #7
+2026/12/02-11:47:23.958 5324 Reusing old log E:\git\ProjetGoLang\nav\cmd\api\.agent-scripts\edge_profile_astro\Default\EdgeCoupons/coupons_data.db/000007.log 
+2026/12/02-11:47:24.098 5550 Level-0 table #11: started
+2026/12/02-11:47:24.142 5550 Level-0 table #11: 683376 bytes OK
+2026/12/02-11:47:24.180 5550 Delete type=0 #7

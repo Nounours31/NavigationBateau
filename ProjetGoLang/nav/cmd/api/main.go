@@ -31,6 +31,9 @@ func main() {
 	// API : un handler par fonctionnalité, ajoutez les vôtres ici.
 	mux.HandleFunc("POST /api/navigation", handleNavigation)
 	mux.HandleFunc("POST /api/maree", handleTide)
+	mux.HandleFunc("GET /api/astro/corps", handleAstroCorps)
+	mux.HandleFunc("POST /api/astro/ephemerides", handleAstroEphemerides)
+	mux.HandleFunc("POST /api/astro/visee", handleAstroSight)
 
 	// Front statique.
 	mux.Handle("/", noCache(http.FileServerFS(static)))

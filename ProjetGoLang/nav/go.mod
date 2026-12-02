@@ -1,4 +1,4 @@
-module sfa.bzh/nav
+module sfa/nav
 
 go 1.27.4
 

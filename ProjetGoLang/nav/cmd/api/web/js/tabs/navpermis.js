@@ -402,50 +402,6 @@ async function createPermisView(container) {
   container.innerHTML = `
     <div class="permis-layout">
       <div class="side">
-        <section class="card permis-settings">
-          <h3>Réglages de navigation</h3>
-          <p class="note">Est positif, Ouest négatif. Les valeurs sont conservées dans ce navigateur.</p>
-          <strong class="permis-settings-heading">Compas de route</strong>
-          <div class="permis-settings-grid">
-            <label for="pm-declination">Déclinaison (°)
-              <input id="pm-declination" type="number" min="-180" max="180" step="0.1" value="0">
-            </label>
-            <label for="pm-deviation">Déviation (°)
-              <input id="pm-deviation" type="number" min="-180" max="180" step="0.1" value="0">
-            </label>
-          </div>
-          <strong class="permis-settings-heading">Compas de relèvement</strong>
-          <div class="permis-settings-grid">
-            <label for="pm-bearing-declination">Déclinaison (°)
-              <input id="pm-bearing-declination" type="number" min="-180" max="180" step="0.1" value="0">
-            </label>
-            <label for="pm-bearing-deviation">Déviation (°)
-              <input id="pm-bearing-deviation" type="number" min="-180" max="180" step="0.1" value="0">
-            </label>
-          </div>
-          <strong class="permis-settings-heading">Vent</strong>
-          <div class="permis-settings-grid">
-            <label for="pm-wind-drift">Dérive due au vent (°)
-              <input id="pm-wind-drift" type="number" min="0" max="45" step="0.1" value="0">
-            </label>
-            <label for="pm-wind-direction">Direction vraie du vent (°)
-              <input id="pm-wind-direction" type="number" min="0" max="360" step="1" value="0">
-            </label>
-          </div>
-          <p class="note">Direction du vent : d’où il vient (0° Nord, sens horaire). Le côté de la correction est calculé par rapport à la route.</p>
-          <strong class="permis-settings-heading">Courant</strong>
-          <div class="permis-settings-grid">
-            <label for="pm-current-direction">Direction vraie (°)
-              <input id="pm-current-direction" type="number" min="0" max="360" step="1" value="0">
-            </label>
-            <label for="pm-current-intensity">Intensité (nœuds)
-              <input id="pm-current-intensity" type="number" min="0" max="20" step="0.1" value="0">
-            </label>
-          </div>
-          <p class="note">La direction du courant indique vers où il porte. Ces valeurs sont utilisées dans le calcul du cap compas.</p>
-          <div class="error" id="pm-settings-error" hidden></div>
-        </section>
-
         <details class="card permis-panel" open>
           <summary>NavPermis — Route</summary>
           <p class="subtitle">Baie de La Trinité-sur-Mer · exercices de navigation du permis bateau.</p>
@@ -529,6 +485,52 @@ async function createPermisView(container) {
           <div class="map-status map-status-top" id="pm-status">—</div>
         </div>
       </div>
+
+      <aside class="permis-settings-column">
+        <section class="card permis-settings">
+          <h3>Réglages de navigation</h3>
+          <p class="note">Est positif, Ouest négatif. Les valeurs sont conservées dans ce navigateur.</p>
+          <strong class="permis-settings-heading">Compas de route</strong>
+          <div class="permis-settings-grid">
+            <label for="pm-declination">Déclinaison (°)
+              <input id="pm-declination" type="number" min="-180" max="180" step="0.1" value="0">
+            </label>
+            <label for="pm-deviation">Déviation (°)
+              <input id="pm-deviation" type="number" min="-180" max="180" step="0.1" value="0">
+            </label>
+          </div>
+          <strong class="permis-settings-heading">Compas de relèvement</strong>
+          <div class="permis-settings-grid">
+            <label for="pm-bearing-declination">Déclinaison (°)
+              <input id="pm-bearing-declination" type="number" min="-180" max="180" step="0.1" value="0">
+            </label>
+            <label for="pm-bearing-deviation">Déviation (°)
+              <input id="pm-bearing-deviation" type="number" min="-180" max="180" step="0.1" value="0">
+            </label>
+          </div>
+          <strong class="permis-settings-heading">Vent</strong>
+          <div class="permis-settings-grid">
+            <label for="pm-wind-drift">Dérive due au vent (°)
+              <input id="pm-wind-drift" type="number" min="0" max="45" step="0.1" value="0">
+            </label>
+            <label for="pm-wind-direction">Direction vraie du vent (°)
+              <input id="pm-wind-direction" type="number" min="0" max="360" step="1" value="0">
+            </label>
+          </div>
+          <p class="note">Direction du vent : d’où il vient (0° Nord, sens horaire). Le côté de la correction est calculé par rapport à la route.</p>
+          <strong class="permis-settings-heading">Courant</strong>
+          <div class="permis-settings-grid">
+            <label for="pm-current-direction">Direction vraie (°)
+              <input id="pm-current-direction" type="number" min="0" max="360" step="1" value="0">
+            </label>
+            <label for="pm-current-intensity">Intensité (nœuds)
+              <input id="pm-current-intensity" type="number" min="0" max="20" step="0.1" value="0">
+            </label>
+          </div>
+          <p class="note">La direction du courant indique vers où il porte. Ces valeurs sont utilisées dans le calcul du cap compas.</p>
+          <div class="error" id="pm-settings-error" hidden></div>
+        </section>
+      </aside>
     </div>`;
 
   const L = await loadLeaflet();
