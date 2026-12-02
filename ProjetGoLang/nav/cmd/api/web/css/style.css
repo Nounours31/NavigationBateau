@@ -258,3 +258,77 @@ button { font-family: inherit; }
 .astro-table .val { text-align: right; font-weight: 700; font-size: 1.02rem; color: #0f172a; }
 .astro-steps td:last-child { text-align: right; font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
 .astro-steps tr.total td { font-weight: 700; }
+
+/* ---------- Onglet NavAstro ---------- */
+.navastro-layout { display: grid; grid-template-columns: minmax(500px, 1.4fr) minmax(320px, 1fr); gap: 1rem; align-items: stretch; }
+.navastro-settings { margin-bottom: 0; }
+.navastro-controls { display: grid; grid-template-columns: repeat(3, minmax(110px, 1fr)); gap: 0.65rem; align-items: end; }
+.navastro-position { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(200px, 1fr) auto; gap: 0.65rem; align-items: end; margin-top: 0.8rem; }
+.navastro-position .dms { display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 4px; }
+.navastro-position-status { grid-column: 1 / -1; color: var(--muted); font-size: 0.8rem; }
+.navastro-map-card { min-width: 0; min-height: 100%; }
+.navastro-map-wrap { height: 100%; min-height: 370px; }
+.navastro-lop-mode { position: absolute; top: 10px; left: 10px; z-index: 2; display: grid; gap: 0.3rem; padding: 0.5rem 0.65rem; border: 1px solid var(--border); border-radius: 6px; background: rgba(255,255,255,0.94); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+.navastro-lop-mode label { display: flex; align-items: center; gap: 0.35rem; white-space: nowrap; cursor: pointer; }
+.navastro-lop-mode input { width: auto; margin: 0; }
+.navastro-lop-mode small { max-width: 230px; color: var(--muted); font-size: 0.68rem; line-height: 1.25; }
+.navastro-table-card { margin-top: 1rem; }
+.navastro-table-scroll { overflow-x: auto; margin-top: 0.7rem; }
+.navastro-table { width: 100%; min-width: 1120px; border-collapse: collapse; font-size: 0.8rem; }
+.navastro-table th, .navastro-table td { border: 1px solid #475569; padding: 0.35rem 0.45rem; text-align: center; vertical-align: middle; }
+.navastro-table thead th { background: #e2e8f0; min-width: 155px; }
+.navastro-table thead th:first-child, .navastro-table tbody th { min-width: 185px; text-align: left; background: #f1f5f9; }
+.navastro-formula { display: block; margin-top: 0.15rem; color: #475569; font-size: 0.66rem; font-style: italic; font-weight: 400; line-height: 1.25; }
+.navastro-table thead select { font-weight: 700; }
+.navastro-key { display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; margin-left: 0.35rem; border-radius: 50%; color: #fff; font-size: 0.68rem; }
+.navastro-table td input { min-width: 120px; }
+.navastro-table tbody tr:nth-child(even) td { background: #f8fafc; }
+.navastro-table [data-value="error"] { color: #64748b; font-size: 0.74rem; }
+.navastro-table [data-value="intercept"], .navastro-table [data-value="zn"] { font-weight: 700; }
+@media (max-width: 1100px) { .navastro-layout { grid-template-columns: 1fr; } .navastro-map-wrap { height: 430px; } }
+@media (max-width: 700px) {
+  .navastro-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .navastro-position { grid-template-columns: 1fr; }
+  .navastro-position-status { grid-column: auto; }
+}
+
+/* ---------- Onglet Méridienne ---------- */
+.meridienne-layout { display: grid; grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.meridienne-settings, .meridienne-results { min-width: 0; margin-bottom: 0; }
+.meridienne-settings h3 { margin: 0.9rem 0 0.45rem; }
+.meridienne-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+.meridienne-coordinates { margin-top: 0.65rem; }
+.meridienne-coordinates .dms { display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 4px; }
+.meridienne-results { display: flex; flex-direction: column; gap: 0.7rem; }
+.meridienne-summary h3 { display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.meridienne-utc { color: var(--ocean); }
+.meridienne-result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-top: 0.7rem; }
+.meridienne-result-grid span { display: block; color: var(--muted); font-size: 0.75rem; }
+.meridienne-result-grid strong { display: block; color: var(--navy); font-size: 1.05rem; }
+.meridienne-observed-field label { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.75rem; }
+.meridienne-observed-field input { margin-top: 0.2rem; }
+.meridienne-observed-note { margin-top: 0.5rem; color: #b91c1c; font-size: 0.88rem; }
+.meridienne-chart-wrap { min-width: 0; width: 100%; }
+.meridienne-chart-wrap canvas { display: block; width: 100%; height: 390px; }
+.meridienne-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; color: #475569; font-size: 0.72rem; }
+.meridienne-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.meridienne-swatch { display: inline-block; width: 18px; border-top: 3px solid #1d4ed8; }
+.meridienne-swatch.uncertainty { height: 9px; border: 0; background: rgba(29,78,216,0.15); }
+.meridienne-swatch.observed { width: 9px; height: 9px; border: 0; background: #dc2626; transform: rotate(45deg); }
+.meridienne-results > .note { font-size: 0.72rem; }
+.meridienne-passages { margin-top: 1rem; }
+.meridienne-table-wrap { overflow-x: auto; }
+.meridienne-table { width: 100%; min-width: 1360px; border-collapse: collapse; font-size: 0.85rem; }
+.meridienne-table th, .meridienne-table td { border: 1px solid var(--border); padding: 0.55rem 0.7rem; text-align: center; }
+.meridienne-table thead th { background: #e2e8f0; color: var(--navy); }
+.meridienne-table tbody tr:nth-child(even) { background: #f8fafc; }
+.meridienne-table td input { min-width: 105px; }
+.meridienne-mean { font-weight: 700; white-space: nowrap; }
+.meridienne-longitude { white-space: nowrap; }
+.meridienne-observed-note small { color: var(--muted); font-size: 0.72rem; }
+@media (max-width: 1100px) { .meridienne-layout { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .meridienne-grid { grid-template-columns: 1fr 1fr; }
+  .meridienne-chart-wrap canvas { height: 320px; }
+  .meridienne-table { min-width: 1360px; }
+}

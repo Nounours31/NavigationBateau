@@ -34,6 +34,7 @@ func main() {
 	mux.HandleFunc("GET /api/astro/corps", handleAstroCorps)
 	mux.HandleFunc("POST /api/astro/ephemerides", handleAstroEphemerides)
 	mux.HandleFunc("POST /api/astro/visee", handleAstroSight)
+	mux.HandleFunc("POST /api/astro/meridienne", handleMeridienne)
 
 	// Front statique.
 	mux.Handle("/", noCache(http.FileServerFS(static)))

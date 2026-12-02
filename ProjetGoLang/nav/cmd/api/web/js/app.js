@@ -18,6 +18,8 @@ import navigation from './tabs/navigation.js';
 import maree from './tabs/maree.js';
 import navpermis from './tabs/navpermis.js';
 import astro from './tabs/astro.js';
+import navastro from './tabs/navastro.js';
+import meridienne from './tabs/meridienne.js';
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/service-worker.js')
@@ -29,6 +31,8 @@ const TABS = [
   maree,
   navpermis,
   astro,
+  navastro,
+  meridienne,
 ];
 
 const tabsEl = document.getElementById('tabs');
