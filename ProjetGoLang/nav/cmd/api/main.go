@@ -32,6 +32,7 @@ func main() {
 	mux.HandleFunc("POST /api/navigation", handleNavigation)
 	mux.HandleFunc("POST /api/maree", handleTide)
 	mux.HandleFunc("GET /api/astro/corps", handleAstroCorps)
+	mux.HandleFunc("POST /api/astro/etoiles-ho249", handleAstroEtoilesHO249)
 	mux.HandleFunc("POST /api/astro/ephemerides", handleAstroEphemerides)
 	mux.HandleFunc("POST /api/astro/visee", handleAstroSight)
 	mux.HandleFunc("POST /api/astro/meridienne", handleMeridienne)

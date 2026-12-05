@@ -3,6 +3,7 @@ import { degToDm, dmToDeg, fmtLat, fmtLon } from '../lib/geo.js';
 
 const PAD2 = (n) => String(n).padStart(2, '0');
 const MINUS = '\u2212';
+const CLOCK_TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/;
 
 export default {
   id: 'meridienne',
@@ -31,7 +32,7 @@ function createMeridienneView(container) {
           <div class="field"><label for="meridienne-body">Astre observé au méridien</label>
             <select id="meridienne-body"><option value="soleil">Soleil</option><option value="polaris">Étoile Polaire</option></select></div>
           <div class="field"><label for="meridienne-date">Date UTC</label><input id="meridienne-date" type="date"></div>
-          <div class="field"><label for="meridienne-time">Heure du point estimé (UTC)</label><input id="meridienne-time" type="time" step="1"></div>
+          <div class="field"><label for="meridienne-time">Heure du point estimé (UTC, 24 h)</label><input id="meridienne-time" type="text" placeholder="HH:MM:SS" maxlength="8" pattern="([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?"></div>
         </div>
         <div class="meridienne-grid meridienne-coordinates">
           <div class="field"><label>Latitude estimée</label>
@@ -83,12 +84,16 @@ function createMeridienneView(container) {
     </div>
     <section class="card meridienne-passages">
       <h3>Passages à hauteurs égales</h3>
-      <p class="subtitle">Saisissez les Hs réellement mesurées et leurs heures UTC. La moyenne est calculée si les deux hauteurs sont compatibles à 0,1° près de la cible.</p>
+      <p class="subtitle">Saisissez les Hs réellement mesurées et leurs heures UTC. La moyenne des heures est calculée si les deux hauteurs sont compatibles à 0,1° près de la cible ; les longitudes obtenues sont ensuite moyennées.</p>
       <div class="meridienne-table-wrap">
         <table class="meridienne-table">
-          <thead><tr><th>Hs cible</th><th>Passage avant (UTC)</th><th>Hs mesurée avant</th><th>Heure de saisie avant (UTC)</th><th>Passage après (UTC)</th><th>Hs mesurée après</th><th>Heure de saisie après (UTC)</th><th>Moyenne des saisies (UTC)</th><th>Longitude estimée</th></tr></thead>
+          <thead><tr><th>Hs cible</th><th>Passage avant (UTC)</th><th>Hs mesurée avant</th><th>Heure de saisie avant (UTC, 24 h)</th><th>Passage après (UTC)</th><th>Hs mesurée après</th><th>Heure de saisie après (UTC, 24 h)</th><th>Moyenne des saisies (UTC)</th><th>Longitude estimée</th></tr></thead>
           <tbody id="meridienne-passages"><tr><td colspan="9" class="note">Les passages seront calculés avec la courbe de l'astre.</td></tr></tbody>
         </table>
+      </div>
+      <div class="meridienne-longitude-summary" role="status" aria-live="polite">
+        <strong>Longitude moyenne estimée</strong>
+        <span id="meridienne-mean-longitude">Saisissez au moins deux paires de mesures valides.</span>
       </div>
     </section>`;
 
@@ -99,6 +104,7 @@ function createMeridienneView(container) {
   const errorEl = $('#meridienne-error');
   const summaryEl = $('#meridienne-summary');
   const passagesEl = $('#meridienne-passages');
+  const meanLongitudeEl = $('#meridienne-mean-longitude');
   const passageReadings = new Map();
   const coordinates = {};
   for (const field of ['lat', 'lon']) {
@@ -148,6 +154,7 @@ function createMeridienneView(container) {
 
   function buildRequest() {
     if (!dateEl.value || !timeEl.value) throw new Error('Renseignez la date et l’heure UTC de la position estimée.');
+    if (!CLOCK_TIME_RE.test(timeEl.value)) throw new Error('Heure invalide : utilisez le format 24 h HH:MM ou HH:MM:SS.');
     const time = timeEl.value.length === 5 ? `${timeEl.value}:00` : timeEl.value;
     const parsed = Date.parse(`${dateEl.value}T${time}Z`);
     if (Number.isNaN(parsed)) throw new Error('Date ou heure UTC invalide.');
@@ -212,7 +219,8 @@ function createMeridienneView(container) {
     if (!passageReadings.has(key)) {
       passageReadings.set(key, {
         beforeHs: '', beforeTime: '', afterHs: '', afterTime: '',
-        longitudeFor: '', longitudeText: '', longitudeRequestId: 0,
+        longitudeFor: '', longitudeText: '', longitudeDegrees: null,
+        longitudeStatus: 'idle', longitudeRequestId: 0,
       });
     }
     return passageReadings.get(key);
@@ -222,7 +230,46 @@ function createMeridienneView(container) {
     reading.longitudeRequestId += 1;
     reading.longitudeFor = '';
     reading.longitudeText = '';
+    reading.longitudeDegrees = null;
+    reading.longitudeStatus = 'idle';
     cell.textContent = '—';
+    updateMeanLongitude();
+  }
+
+  function updateMeanLongitude() {
+    const readings = Array.from(passagesEl.querySelectorAll('tr[data-drop]'))
+      .map((row) => getPassageReading(Number(row.dataset.drop)));
+    const pending = readings.filter((reading) => reading.longitudeStatus === 'pending').length;
+    const errors = readings.filter((reading) => reading.longitudeStatus === 'error').length;
+    const longitudes = readings
+      .filter((reading) => reading.longitudeStatus === 'ready')
+      .map((reading) => reading.longitudeDegrees);
+
+    if (pending > 0) {
+      meanLongitudeEl.textContent = `Calcul des longitudes en cours (${pending} restant${pending > 1 ? 's' : ''})…`;
+      return;
+    }
+    if (longitudes.length < 2) {
+      if (errors > 0) {
+        meanLongitudeEl.textContent = `${errors} erreur${errors > 1 ? 's' : ''} ; au moins deux longitudes valides sont nécessaires.`;
+      } else if (longitudes.length === 1) {
+        meanLongitudeEl.textContent = 'Une seule longitude disponible ; il en faut au moins deux pour calculer la moyenne.';
+      } else {
+        meanLongitudeEl.textContent = 'Saisissez au moins deux paires de mesures valides.';
+      }
+      return;
+    }
+
+    const radians = longitudes.map((longitude) => longitude * Math.PI / 180);
+    const x = radians.reduce((sum, angle) => sum + Math.cos(angle), 0);
+    const y = radians.reduce((sum, angle) => sum + Math.sin(angle), 0);
+    if (Math.hypot(x, y) <= longitudes.length * 1e-12) {
+      meanLongitudeEl.textContent = 'Moyenne indéterminée : les longitudes sont opposées.';
+      return;
+    }
+    const longitude = ((Math.atan2(y, x) * 180 / Math.PI + 540) % 360) - 180;
+    const partial = errors > 0 ? ` ; ${errors} erreur${errors > 1 ? 's' : ''} ignorée${errors > 1 ? 's' : ''}` : '';
+    meanLongitudeEl.textContent = `${fmtLon(longitude)} (moyenne de ${longitudes.length} passages${partial})`;
   }
 
   async function updatePassageLongitude(reading, meanUTC, cell) {
@@ -230,22 +277,30 @@ function createMeridienneView(container) {
     const cacheKey = `${result.body}:${utc}`;
     if (reading.longitudeFor === cacheKey) {
       cell.textContent = reading.longitudeText || 'Calcul…';
+      updateMeanLongitude();
       return;
     }
     reading.longitudeFor = cacheKey;
     reading.longitudeText = 'Calcul…';
+    reading.longitudeDegrees = null;
+    reading.longitudeStatus = 'pending';
     const requestId = ++reading.longitudeRequestId;
     cell.textContent = reading.longitudeText;
+    updateMeanLongitude();
     try {
       const ephemeris = await postJSON('/api/astro/ephemerides', { corps: result.body, utc });
       if (reading.longitudeRequestId !== requestId) return;
       const longitude = ((-ephemeris.gha + 540) % 360) - 180;
       reading.longitudeText = fmtLon(longitude);
+      reading.longitudeDegrees = longitude;
+      reading.longitudeStatus = 'ready';
     } catch (requestError) {
       if (reading.longitudeRequestId !== requestId) return;
       reading.longitudeText = `Erreur : ${requestError.message}`;
+      reading.longitudeStatus = 'error';
     }
     cell.textContent = reading.longitudeText;
+    updateMeanLongitude();
   }
 
   function renderPassages() {
@@ -257,16 +312,17 @@ function createMeridienneView(container) {
           <td>${fmtAngle(passage.targetHs)}</td>
           <td>${fmtTime(passage.beforeUtc)}</td>
           <td><input type="number" step="any" aria-label="Hs mesurée avant pour ${fmtAngle(passage.targetHs)}" data-reading="beforeHs" value="${escapeHtml(reading.beforeHs)}"></td>
-          <td><input type="time" step="1" aria-label="Heure UTC avant pour ${fmtAngle(passage.targetHs)}" data-reading="beforeTime" value="${escapeHtml(reading.beforeTime)}"></td>
+          <td><input type="text" placeholder="HH:MM:SS" maxlength="8" pattern="([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?" aria-label="Heure UTC 24 h avant pour ${fmtAngle(passage.targetHs)}" data-reading="beforeTime" value="${escapeHtml(reading.beforeTime)}"></td>
           <td>${fmtTime(passage.afterUtc)}</td>
           <td><input type="number" step="any" aria-label="Hs mesurée après pour ${fmtAngle(passage.targetHs)}" data-reading="afterHs" value="${escapeHtml(reading.afterHs)}"></td>
-          <td><input type="time" step="1" aria-label="Heure UTC après pour ${fmtAngle(passage.targetHs)}" data-reading="afterTime" value="${escapeHtml(reading.afterTime)}"></td>
+          <td><input type="text" placeholder="HH:MM:SS" maxlength="8" pattern="([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?" aria-label="Heure UTC 24 h après pour ${fmtAngle(passage.targetHs)}" data-reading="afterTime" value="${escapeHtml(reading.afterTime)}"></td>
           <td data-mean class="meridienne-mean">Saisir HS et Heure</td>
           <td data-longitude class="meridienne-longitude">—</td>
         </tr>`;
       }).join('')
       : '<tr><td colspan="9" class="note">Aucun passage à hauteur égale exploitable dans la fenêtre affichée.</td></tr>';
     for (const row of passagesEl.querySelectorAll('tr[data-drop]')) updatePassageMean(row);
+    updateMeanLongitude();
   }
 
   function updatePassageMean(row) {
@@ -295,6 +351,7 @@ function createMeridienneView(container) {
     const date = result.transitUtc.slice(0, 10);
     const toUtcMillis = (time, side) => {
       const normalized = time.length === 5 ? `${time}:00` : time;
+      if (!CLOCK_TIME_RE.test(time)) return null;
       let value = Date.parse(`${date}T${normalized}Z`);
       if (!Number.isFinite(value)) return null;
       if (side === 'before') {
@@ -323,6 +380,7 @@ function createMeridienneView(container) {
       const observedInput = observedHsValue === '' ? '' : `<div class="meridienne-observed-field"><label for="meridienne-hs-observed">Hs lue à la méridienne (°)</label><input id="meridienne-hs-observed" type="number" min="0" max="90" step="any" placeholder="Optionnel" value="${escapeHtml(observedHsValue)}"></div>`;
       summaryEl.innerHTML = `<h3>Résultat prévisionnel</h3><p class="placeholder">${error ? 'Corrigez les données pour afficher le calcul.' : 'Renseignez l’heure et la position estimée pour calculer le passage.'}</p>${observedInput}`;
       passagesEl.innerHTML = '<tr><td colspan="9" class="note">Les passages seront calculés avec la courbe de l’astre.</td></tr>';
+      meanLongitudeEl.textContent = 'Calculez les passages et saisissez au moins deux paires de mesures valides.';
       drawChart();
       return;
     }

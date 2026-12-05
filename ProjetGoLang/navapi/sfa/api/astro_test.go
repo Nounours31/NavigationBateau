@@ -1,6 +1,7 @@
 package api
 
 import (
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -16,6 +17,57 @@ func TestHauteurAzimutReference(t *testing.T) {
 	proche(t, "LHA", lha, 299.03, 0.02)
 	proche(t, "Hc", hc, 26.95, 0.05)
 	proche(t, "Zn", zn, 114.53, 0.1)
+}
+
+var casAzimutVBA = []struct {
+	lat, dec, lha, hc, z, zn float64
+}{
+	{46.1, 23.1405, 327.1268, 54.9531, 119.6388333, 119.6388333},
+	{40.0166, 23.1416, 334.5525, 62.6997, 120.5195, 120.5195},
+	{39.85, 23.135, 4.7818, 72.8023, 164.973, 195.0268},
+	{27.25, 23.12667, 328.935, 61.66167, 91.4, 91.4},
+	{-0.5, 23.14167, 336.8067, 57.32667, 137.8696, 42.13041},
+	{57.25, 23.13333, 351.525, 55.33167, 166.2, 166.2},
+	{57.03667, 23.13, 13.66833, 54.6633, 157.93, 202.1},
+	{-20.1667, 23.14833, 326.7683, 35.90333, 141.5297, 38.5},
+	{-33.3333, 23.145, 323.8583, 23.85333, 143.6321, 36.4},
+	{34.0333, 23.14333, 345.005, 72.94833, 125.8, 125.8},
+	{33.86167, 23.14167, 6.21, 77.98167, 151.47, 208.5},
+	{15.5, 23.12667, 351.4917, 78.93167, 45.1, 45.1},
+	{15.5, 23.12333, 7.881667, 79.355, 43.0541, 316.9},
+	{-10, -57.1083, 336.7, 39.56833, 16.2, 163.8},
+	{-10, 9.986667, 35.72333, 49.22667, 118.3, 298.3},
+	{-10, 15.07167, 321.385, 44.25667, 122.7, 57.3},
+	{33.85, -26.4867, 38.79833, 19.32333, 143.53, 216.5},
+	{52.0333, -16.745, 339.5117, 18.94833, 159.2, 159.2},
+	{52.0333, 11.84833, 289.055, 21.005, 97.7, 97.7},
+	{52.0333, -8.17, 3.015, 29.74167, 176.56, 183.4},
+	{52.0333, 45.37167, 132.1533, 15.725, 32.75, 327.2},
+	{52.0333, 23.58, 51.99833, 41.49167, 105.4, 254.6},
+}
+
+func TestHauteurAzimutCasVBA(t *testing.T) {
+	for i, tt := range casAzimutVBA {
+		t.Run(fmt.Sprintf("cas_%d", i+1), func(t *testing.T) {
+			e := Ephemeride{Dec: tt.dec, GHA: tt.lha}
+			lha, hc, _ := HauteurAzimut(tt.lat, 0, e)
+			proche(t, "LHA", lha, tt.lha, 1e-9)
+			// Les écarts Hc indiqués dans la feuille VBA vont jusqu'à 0,00375°.
+			proche(t, "Hc", hc, tt.hc, 0.005)
+		})
+	}
+}
+
+func TestAzimutCasVBA(t *testing.T) {
+	for i, tt := range casAzimutVBA {
+		t.Run(fmt.Sprintf("cas_%d", i+1), func(t *testing.T) {
+			e := Ephemeride{Dec: tt.dec, GHA: tt.lha}
+			z, zn := Azimut(tt.lat, 0, e)
+			// Les valeurs de la feuille VBA sont arrondies au dixième de degré au plus.
+			proche(t, "Z", z, tt.z, 0.05)
+			proche(t, "Zn", zn, tt.zn, 0.05)
+		})
+	}
 }
 
 func TestHauteurAzimutCasLimites(t *testing.T) {

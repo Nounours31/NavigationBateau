@@ -81,8 +81,24 @@ func HauteurAzimut(lat, lon float64, e Ephemeride) (lha, hc, zn float64) {
 	lha = e.LHA(lon)
 	sinHc := ephSin(lat)*ephSin(e.Dec) + ephCos(lat)*ephCos(e.Dec)*ephCos(lha)
 	hc = math.Asin(math.Max(-1, math.Min(1, sinHc))) / ephRad
-	zn = ephNorm360(math.Atan2(-ephSin(lha), ephTan(e.Dec)*ephCos(lat)-ephSin(lat)*ephCos(lha)) / ephRad)
+	_, zn = azimutAngles(lat, lha, e.Dec)
 	return lha, hc, zn
+}
+
+// Azimut calcule l'angle Z (0..180°) et l'azimut vrai Zn (0..360°).
+func Azimut(lat, lon float64, e Ephemeride) (z, zn float64) {
+	return azimutAngles(lat, e.LHA(lon), e.Dec)
+}
+
+func azimutAngles(lat, lha, dec float64) (z, zn float64) {
+	sinLHA := ephSin(lha)
+	cosAzimut := ephTan(dec)*ephCos(lat) - ephSin(lat)*ephCos(lha)
+	z = math.Atan2(math.Abs(sinLHA), cosAzimut) / ephRad
+	if lat < 0 {
+		z = 180 - z
+	}
+	zn = ephNorm360(math.Atan2(-sinLHA, cosAzimut) / ephRad)
+	return z, zn
 }
 
 // Depression de l'horizon en minutes d'arc pour une hauteur d'œil en mètres (1,76·√h).

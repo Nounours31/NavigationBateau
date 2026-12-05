@@ -13,6 +13,7 @@ const QUICK_IDS = ['soleil', 'lune', 'polaris', 'venus'];
 const STORAGE_KEY = 'navcalc.astro.v1';
 const MINUS = '\u2212';
 const LIMB_LABEL = { inferieur: 'inférieur', superieur: 'supérieur', centre: 'centre' };
+const CLOCK_TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/;
 
 export default {
   id: 'astro',
@@ -79,6 +80,7 @@ function utcParts(date) {
 /** Champs date + heure (UTC) -> millisecondes depuis l'époque, ou null si incomplet. */
 function readUtcMs(dateEl, timeEl) {
   if (!dateEl.value || !timeEl.value) return null;
+  if (!CLOCK_TIME_RE.test(timeEl.value)) return null;
   const time = timeEl.value.length === 5 ? `${timeEl.value}:00` : timeEl.value;
   const ms = Date.parse(`${dateEl.value}T${time}Z`);
   return Number.isNaN(ms) ? null : ms;
@@ -131,7 +133,7 @@ function createAstroView(container) {
 
         <div class="astro-controls">
           <div class="field"><label for="astro-date">Date (UTC)</label><input type="date" id="astro-date"></div>
-          <div class="field"><label for="astro-time">Heure (UTC)</label><input type="time" id="astro-time" step="1"></div>
+          <div class="field"><label for="astro-time">Heure (UTC, 24 h)</label><input type="text" id="astro-time" placeholder="HH:MM:SS" maxlength="8" pattern="([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?"></div>
           <div class="field astro-now">
             <button type="button" class="btn secondary" id="astro-now">Maintenant</button>
             <label class="astro-check"><input type="checkbox" id="astro-live"> Temps réel</label>
@@ -153,7 +155,7 @@ function createAstroView(container) {
         <h3>Heure de la visée</h3>
         <div class="astro-grid">
           <div class="field"><label for="astro-s-date">Date (UTC)</label><input type="date" id="astro-s-date"></div>
-          <div class="field"><label for="astro-s-time">Heure lue au chrono</label><input type="time" id="astro-s-time" step="1"></div>
+          <div class="field"><label for="astro-s-time">Heure lue au chrono (24 h)</label><input type="text" id="astro-s-time" placeholder="HH:MM:SS" maxlength="8" pattern="([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?"></div>
           <div class="field"><label for="astro-s-chrono">Erreur du chrono (s)</label>
             <input type="number" id="astro-s-chrono" step="any" value="0" title="Positive si le chrono avance sur l'UTC"></div>
         </div>

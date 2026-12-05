@@ -8,6 +8,7 @@ import { postJSON } from '../lib/api.js';
 
 const COLORS = { sine: '#1d4ed8', dozen: '#64748b', point: '#ea580c', extreme: '#0a2540' };
 const KIND_LABEL = { high: 'PM', low: 'BM' };
+const CLOCK_TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
 const fmtH = (m) => `${m.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m`;
 const dayTag = (offset) => (offset > 0 ? ` (+${offset} j)` : '');
@@ -50,7 +51,7 @@ function createTideView(container) {
           <div class="tide-row">
             <div class="field"><label for="t1-kind">Type</label>
               <select id="t1-kind"><option value="high">Pleine mer (PM)</option><option value="low">Basse mer (BM)</option></select></div>
-            <div class="field"><label for="t1-time">Heure</label><input type="time" id="t1-time" value="06:30"></div>
+            <div class="field"><label for="t1-time">Heure (24 h)</label><input type="text" id="t1-time" value="06:30" placeholder="HH:MM" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]"></div>
             <div class="field"><label for="t1-h">Hauteur (m)</label><input type="number" id="t1-h" step="0.01" value="5.20"></div>
           </div>
 
@@ -58,7 +59,7 @@ function createTideView(container) {
           <div class="tide-row">
             <div class="field"><label for="t2-kind">Type</label>
               <select id="t2-kind"><option value="high">Pleine mer (PM)</option><option value="low" selected>Basse mer (BM)</option></select></div>
-            <div class="field"><label for="t2-time">Heure</label><input type="time" id="t2-time" value="12:45"></div>
+            <div class="field"><label for="t2-time">Heure (24 h)</label><input type="text" id="t2-time" value="12:45" placeholder="HH:MM" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]"></div>
             <div class="field"><label for="t2-h">Hauteur (m)</label><input type="number" id="t2-h" step="0.01" value="1.40"></div>
           </div>
 
@@ -81,7 +82,7 @@ function createTideView(container) {
             </select>
           </div>
           <div class="tide-row two">
-            <div class="field" id="q-time-field"><label for="q-time">Heure</label><input type="time" id="q-time" value="09:00"></div>
+            <div class="field" id="q-time-field"><label for="q-time">Heure (24 h)</label><input type="text" id="q-time" value="09:00" placeholder="HH:MM" maxlength="5" pattern="([01][0-9]|2[0-3]):[0-5][0-9]"></div>
             <div class="field" id="q-height-field" hidden><label for="q-height">Hauteur (m)</label><input type="number" id="q-height" step="0.01" value="3.00"></div>
             <div class="field"><label for="q-method">Modèle de courbe</label>
               <select id="q-method">
@@ -178,7 +179,9 @@ function createTideView(container) {
   }
 
   function incomplete(req) {
-    return !req.first.time || !req.second.time || Number.isNaN(req.first.height) || Number.isNaN(req.second.height)
+    return !CLOCK_TIME_RE.test(req.first.time) || !CLOCK_TIME_RE.test(req.second.time)
+      || (req.query.mode === 'time' && !CLOCK_TIME_RE.test(req.query.time))
+      || Number.isNaN(req.first.height) || Number.isNaN(req.second.height)
       || (req.query.mode === 'time' ? !req.query.time : Number.isNaN(req.query.height));
   }
 

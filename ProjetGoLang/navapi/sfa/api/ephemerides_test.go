@@ -18,6 +18,7 @@ func TestCatalogueContient64Corps(t *testing.T) {
 	if len(corps) != 64 {
 		t.Fatalf("64 corps attendus, obtenu %d", len(corps))
 	}
+
 	vus := map[string]bool{}
 	etoiles := 0
 	for _, c := range corps {
@@ -37,6 +38,53 @@ func TestCatalogueContient64Corps(t *testing.T) {
 	}
 	if _, ok := CorpsParID("inconnu"); ok {
 		t.Error("un corps inconnu ne doit pas être trouvé")
+	}
+}
+
+func TestEtoilesHO249FiltreLesHauteursEtExclutPolaris(t *testing.T) {
+	utc := time.Date(2025, time.March, 20, 0, 0, 0, 0, time.UTC)
+	etoiles, err := EtoilesHO249(0, 0, utc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(etoiles) == 0 {
+		t.Fatal("au moins une étoile HO 249 devrait être proposée")
+	}
+	if len(etoiles) > ho249MaxStars {
+		t.Fatalf("%d étoiles proposées, maximum attendu : %d", len(etoiles), ho249MaxStars)
+	}
+
+	precedent := -1.0
+	for _, etoile := range etoiles {
+		if etoile.Corps.Type != TypeEtoile || etoile.Corps.Numero < 1 || etoile.Corps.Numero > 57 {
+			t.Errorf("corps non sélectionné dans la réponse : %+v", etoile.Corps)
+		}
+		if etoile.Hc < ho249HcMinimum || etoile.Hc > ho249HcMaximum {
+			t.Errorf("%s proposée avec Hc=%.3f hors de la plage 15°–65°", etoile.Corps.Nom, etoile.Hc)
+		}
+		if etoile.Zn < precedent {
+			t.Errorf("les étoiles ne sont pas triées par Zn : %.3f après %.3f", etoile.Zn, precedent)
+		}
+		precedent = etoile.Zn
+	}
+}
+
+func TestEtoilesHO249RejettePositionInvalide(t *testing.T) {
+	utc := time.Date(2025, time.March, 20, 0, 0, 0, 0, time.UTC)
+	for _, position := range []struct {
+		lat, lon float64
+	}{
+		{91, 0},
+		{0, 181},
+		{math.NaN(), 0},
+		{0, math.Inf(1)},
+	} {
+		if _, err := EtoilesHO249(position.lat, position.lon, utc); err == nil {
+			t.Errorf("EtoilesHO249(%v, %v) devrait renvoyer une erreur", position.lat, position.lon)
+		}
+	}
+	if _, err := EtoilesHO249(0, 0, time.Date(2200, time.March, 20, 0, 0, 0, 0, time.UTC)); err == nil {
+		t.Error("une date hors de la plage des éphémérides devrait renvoyer une erreur")
 	}
 }
 
@@ -89,6 +137,109 @@ func TestSoleilReference(t *testing.T) {
 	proche(t, "EqT (s)", e.EqT, 641, 3)
 	proche(t, "d (')", e.D, 0.4, 0.1)
 	proche(t, "HP (')", e.HP, 0.1, 0.05)
+}
+
+func TestEphemeridesReferenceUSNO(t *testing.T) {
+	// Références de l'API USNO Celestial Navigation Data (UT1), position 45°N, 5°E.
+	// https://aa.usno.navy.mil/api/celnav
+	utcMatin := time.Date(2026, 12, 2, 7, 25, 22, 0, time.UTC)
+	utcApresMidi := time.Date(2026, 12, 2, 16, 0, 0, 0, time.UTC)
+	tests := []struct {
+		id                    string
+		utc                   time.Time
+		gha, dec, hc, zn, tol float64
+	}{
+		{"soleil", utcMatin, 294.013017, -21.96541, 3.070614, 125.689069, 0.05},
+		{"lune", utcMatin, 9.811423, 0.465894, 43.577764, 200.662713, 0.05},
+		{"venus", utcMatin, 335.193993, -9.516453, 32.630289, 156.621605, 0.05},
+		{"mars", utcMatin, 27.24858, 12.804412, 47.720271, 230.662726, 0.05},
+		{"jupiter", utcMatin, 33.162802, 13.326212, 44.747422, 237.84233, 0.05},
+		// Le modèle simplifié de Saturne s'écarte ici d'environ 5' en azimut.
+		{"saturne", utcApresMidi, 303.15241, 0.800071, 26.52896, 118.498889, 0.1},
+		{"arcturus", utcMatin, 328.281149, 19.040956, 55.866853, 130.761059, 0.02},
+		{"polaris", utcMatin, 135.237628, 89.37952, 44.521676, 359.443382, 0.02},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.id, func(t *testing.T) {
+			c, ok := CorpsParID(tt.id)
+			if !ok {
+				t.Fatalf("astre absent du catalogue : %s", tt.id)
+			}
+			e, err := Ephemerides(c, tt.utc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, hc, zn := HauteurAzimut(45, 5, e)
+			proche(t, "GHA", e.GHA, tt.gha, tt.tol)
+			proche(t, "déclinaison", e.Dec, tt.dec, tt.tol)
+			proche(t, "Hc", hc, tt.hc, tt.tol)
+			proche(t, "Zn", zn, tt.zn, tt.tol)
+		})
+	}
+}
+
+func TestSoleilUSNOHeureParHeureEtSaisons(t *testing.T) {
+	// Références USNO pour 24 heures au solstice d'été à 66,56°N, puis à midi
+	// aux équinoxes et solstices à 45°N, toujours à 5°E.
+	// Les dates des saisons viennent de https://aa.usno.navy.mil/api/seasons?year=2026
+	// L'USNO utilise UT1; les instants Go sont en UTC, avec une tolérance de 0,02°.
+	tests := []struct {
+		nom, date, heure string
+		lat              float64
+		gha, dec, hc, zn float64
+	}{
+		{"solstice_juin_00h", "2026-06-21", "00:00", 66.56, 179.572878, 23.437521, 0.064087, 4.194887},
+		{"solstice_juin_01h", "2026-06-21", "01:00", 66.56, 194.570600, 23.437614, 1.205752, 17.902565},
+		{"solstice_juin_02h", "2026-06-21", "02:00", 66.56, 209.568322, 23.437696, 3.692108, 31.443520},
+		{"solstice_juin_03h", "2026-06-21", "03:00", 66.56, 224.566044, 23.437765, 7.366821, 44.762186},
+		{"solstice_juin_04h", "2026-06-21", "04:00", 66.56, 239.563767, 23.437823, 12.015358, 57.899015},
+		{"solstice_juin_05h", "2026-06-21", "05:00", 66.56, 254.561490, 23.437868, 17.385880, 70.997375},
+		{"solstice_juin_06h", "2026-06-21", "06:00", 66.56, 269.559213, 23.437901, 23.200010, 84.298641},
+		{"solstice_juin_07h", "2026-06-21", "07:00", 66.56, 284.556937, 23.437923, 29.150272, 98.133242},
+		{"solstice_juin_08h", "2026-06-21", "08:00", 66.56, 299.554661, 23.437932, 34.885497, 112.902276},
+		{"solstice_juin_09h", "2026-06-21", "09:00", 66.56, 314.552385, 23.437930, 39.991322, 129.021273},
+		{"solstice_juin_10h", "2026-06-21", "10:00", 66.56, 329.550110, 23.437915, 43.986028, 146.772479},
+		{"solstice_juin_11h", "2026-06-21", "11:00", 66.56, 344.547836, 23.437889, 46.372645, 166.040335},
+		{"solstice_juin_12h", "2026-06-21", "12:00", 66.56, 359.545561, 23.437851, 46.781715, 186.095408},
+		{"solstice_juin_13h", "2026-06-21", "13:00", 66.56, 14.543287, 23.437800, 45.143157, 205.794012},
+		{"solstice_juin_14h", "2026-06-21", "14:00", 66.56, 29.541014, 23.437738, 41.725328, 224.188199},
+		{"solstice_juin_15h", "2026-06-21", "15:00", 66.56, 44.538741, 23.437664, 36.996612, 240.931515},
+		{"solstice_juin_16h", "2026-06-21", "16:00", 66.56, 59.536468, 23.437577, 31.455728, 256.185327},
+		{"solstice_juin_17h", "2026-06-21", "17:00", 66.56, 74.534196, 23.437479, 25.545068, 270.337292},
+		{"solstice_juin_18h", "2026-06-21", "18:00", 66.56, 89.531924, 23.437369, 19.638550, 283.804608},
+		{"solstice_juin_19h", "2026-06-21", "19:00", 66.56, 104.529653, 23.437247, 14.058595, 296.948892},
+		{"solstice_juin_20h", "2026-06-21", "20:00", 66.56, 119.527382, 23.437113, 9.093992, 310.047869},
+		{"solstice_juin_21h", "2026-06-21", "21:00", 66.56, 134.525112, 23.436966, 5.007600, 323.284397},
+		{"solstice_juin_22h", "2026-06-21", "22:00", 66.56, 149.522842, 23.436808, 2.030712, 336.739547},
+		{"solstice_juin_23h", "2026-06-21", "23:00", 66.56, 164.520573, 23.436638, 0.345435, 350.393519},
+		{"equinoxe_mars", "2026-03-20", "12:00", 45, 358.140786, -0.045442, 44.868627, 184.433796},
+		{"solstice_juin_45n", "2026-06-21", "12:00", 45, 359.545561, 23.437851, 68.121917, 191.252485},
+		{"equinoxe_septembre", "2026-09-23", "12:00", 45, 1.906845, -0.193181, 44.393894, 189.688703},
+		{"solstice_decembre", "2026-12-21", "12:00", 45, 0.483716, -23.436888, 21.380304, 185.402898},
+	}
+
+	soleil, ok := CorpsParID("soleil")
+	if !ok {
+		t.Fatal("Soleil absent du catalogue")
+	}
+	for _, tt := range tests {
+		t.Run(tt.nom, func(t *testing.T) {
+			utc, err := time.Parse("2006-01-02 15:04", tt.date+" "+tt.heure)
+			if err != nil {
+				t.Fatal(err)
+			}
+			e, err := Ephemerides(soleil, utc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, hc, zn := HauteurAzimut(tt.lat, 5, e)
+			proche(t, "GHA", ephNorm180(e.GHA-tt.gha), 0, 0.02)
+			proche(t, "déclinaison", e.Dec, tt.dec, 0.02)
+			proche(t, "Hc", hc, tt.hc, 0.02)
+			proche(t, "Zn", ephNorm180(zn-tt.zn), 0, 0.02)
+		})
+	}
 }
 
 // Meeus, exemple 33.a : Vénus le 20/12/1992 à 0 h TD. Les éléments de Standish donnent

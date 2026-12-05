@@ -43,6 +43,11 @@ type astroEphemerisRequest struct {
 	astroPositionRequest
 }
 
+type astroEtoilesHO249Request struct {
+	UTC string `json:"utc"`
+	astroPositionRequest
+}
+
 type astroPositionResult struct {
 	Lat      float64 `json:"lat"`
 	Lon      float64 `json:"lon"`
@@ -67,6 +72,29 @@ type astroEphemerisResponse struct {
 	GHAAries float64              `json:"ghaAries"`
 	Distance float64              `json:"distance,omitempty"`
 	Position *astroPositionResult `json:"position,omitempty"`
+}
+
+type astroEtoileHO249DTO struct {
+	Corps astroCorpsDTO `json:"corps"`
+	Hc    float64       `json:"hc"`
+	Zn    float64       `json:"zn"`
+}
+
+type astroEtoileHO249CrepusculeDTO struct {
+	UTC     string                `json:"utc"`
+	Etoiles []astroEtoileHO249DTO `json:"etoiles"`
+}
+
+type astroEtoilesHO249CrepusculesDTO struct {
+	Matin *astroEtoileHO249CrepusculeDTO `json:"matin"`
+	Soir  *astroEtoileHO249CrepusculeDTO `json:"soir"`
+}
+
+type astroEtoilesHO249Response struct {
+	UTC         string                          `json:"utc"`
+	Lat         float64                         `json:"lat"`
+	Lon         float64                         `json:"lon"`
+	Crepuscules astroEtoilesHO249CrepusculesDTO `json:"crepuscules"`
 }
 
 type astroSightRequest struct {
@@ -113,6 +141,63 @@ func handleAstroCorps(w http.ResponseWriter, _ *http.Request) {
 		out = append(out, toCorpsDTO(c))
 	}
 	writeJSON(w, out)
+}
+
+// handleAstroEtoilesHO249 : POST /api/astro/etoiles-ho249.
+func handleAstroEtoilesHO249(w http.ResponseWriter, r *http.Request) {
+	var req astroEtoilesHO249Request
+	if !decodeBody(w, r, &req) {
+		return
+	}
+	lat, lon, hasPos, err := readPosition(req.astroPositionRequest)
+	if err != nil {
+		writeError(w, http.StatusUnprocessableEntity, err.Error())
+		return
+	}
+	if !hasPos {
+		writeError(w, http.StatusUnprocessableEntity, "la latitude et la longitude sont requises")
+		return
+	}
+	if req.UTC == "" {
+		writeError(w, http.StatusUnprocessableEntity, "la date/heure UTC est requise")
+		return
+	}
+	utc, err := parseAstroTime(req.UTC)
+	if err != nil {
+		writeError(w, http.StatusUnprocessableEntity, err.Error())
+		return
+	}
+	crepuscules, err := api.EtoilesHO249AuxCrepuscules(lat, lon, utc)
+	if err != nil {
+		writeError(w, http.StatusUnprocessableEntity, err.Error())
+		return
+	}
+	out := astroEtoilesHO249Response{
+		UTC: utc.Format(time.RFC3339Nano), Lat: lat, Lon: lon,
+	}
+	out.Crepuscules.Matin = toAstroEtoileHO249Crepuscule(crepuscules.Matin)
+	out.Crepuscules.Soir = toAstroEtoileHO249Crepuscule(crepuscules.Soir)
+	writeJSON(w, out)
+}
+
+func toAstroEtoilesHO249(etoiles []api.EtoileHO249) []astroEtoileHO249DTO {
+	out := make([]astroEtoileHO249DTO, 0, len(etoiles))
+	for _, etoile := range etoiles {
+		out = append(out, astroEtoileHO249DTO{
+			Corps: toCorpsDTO(etoile.Corps), Hc: etoile.Hc, Zn: etoile.Zn,
+		})
+	}
+	return out
+}
+
+func toAstroEtoileHO249Crepuscule(crepuscule *api.EtoileHO249Crepuscule) *astroEtoileHO249CrepusculeDTO {
+	if crepuscule == nil {
+		return nil
+	}
+	return &astroEtoileHO249CrepusculeDTO{
+		UTC:     crepuscule.UTC.Format(time.RFC3339Nano),
+		Etoiles: toAstroEtoilesHO249(crepuscule.Etoiles),
+	}
 }
 
 // handleAstroEphemerides : POST /api/astro/ephemerides

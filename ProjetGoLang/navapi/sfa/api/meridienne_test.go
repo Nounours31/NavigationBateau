@@ -1,22 +1,20 @@
-package main
+package api
 
 import (
 	"math"
 	"testing"
 	"time"
-
-	"navapi/sfa/api"
 )
 
 func TestCalculateMeridienneFindsTransitAndEqualAltitudePassages(t *testing.T) {
 	utc := time.Date(2026, time.December, 2, 0, 0, 0, 0, time.UTC)
-	req := meridienneRequest{
+	req := MeridienneRequest{
 		Lat: 48, Lon: -4, Course: 90, Speed: 5,
 		EyeHeight: 2, Temperature: 10, Pressure: 1010, Precision: 1,
-		Limb: string(api.LimbeInferieur),
+		Limb: string(LimbeInferieur),
 	}
 
-	got, err := calculateMeridienne(req, utc)
+	got, err := CalculateMeridienne(req, utc)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -25,11 +23,11 @@ func TestCalculateMeridienneFindsTransitAndEqualAltitudePassages(t *testing.T) {
 		t.Fatal(err)
 	}
 	pos := meridiennePositionAt(req, utc, transit)
-	sun, ok := api.CorpsParID("soleil")
+	sun, ok := CorpsParID("soleil")
 	if !ok {
 		t.Fatal("Soleil absent du catalogue")
 	}
-	eph, err := api.Ephemerides(sun, transit)
+	eph, err := Ephemerides(sun, transit)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,11 +37,11 @@ func TestCalculateMeridienneFindsTransitAndEqualAltitudePassages(t *testing.T) {
 	if got.Hs == nil || len(got.Samples) != 73 {
 		t.Fatalf("prévision incomplète : Hs=%v, échantillons=%d", got.Hs, len(got.Samples))
 	}
-	reduced, err := api.ReductionVisee(api.Visee{
+	reduced, err := ReductionVisee(Visee{
 		Corps: sun, UTC: transit, Hs: *got.Hs,
 		HauteurOeil: req.EyeHeight, ErreurIndex: req.IndexError, Collimation: req.Collimation,
 		CorrectionDiverse: req.Extra, Temperature: req.Temperature, Pression: req.Pressure,
-		Limbe: api.Limbe(req.Limb), AvecPosition: true, Lat: pos.lat, Lon: pos.lon,
+		Limbe: Limbe(req.Limb), AvecPosition: true, Lat: pos.lat, Lon: pos.lon,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -75,7 +73,7 @@ func TestCalculateMeridienneFindsTransitAndEqualAltitudePassages(t *testing.T) {
 
 	observedReq := req
 	observedReq.HsObserved = got.Hs
-	observed, err := calculateMeridienne(observedReq, utc)
+	observed, err := CalculateMeridienne(observedReq, utc)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,12 +87,12 @@ func TestCalculateMeridienneFindsTransitAndEqualAltitudePassages(t *testing.T) {
 
 func TestCalculateMeridienneForPolaris(t *testing.T) {
 	utc := time.Date(2026, time.December, 2, 0, 0, 0, 0, time.UTC)
-	req := meridienneRequest{
+	req := MeridienneRequest{
 		Body: "polaris", Lat: 48, Lon: -4, Course: 0, Speed: 0,
 		EyeHeight: 2, Temperature: 10, Pressure: 1010, Precision: 1,
-		Limb: string(api.LimbeCentre),
+		Limb: string(LimbeCentre),
 	}
-	got, err := calculateMeridienne(req, utc)
+	got, err := CalculateMeridienne(req, utc)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,11 +100,11 @@ func TestCalculateMeridienneForPolaris(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	polaris, ok := api.CorpsParID("polaris")
+	polaris, ok := CorpsParID("polaris")
 	if !ok {
 		t.Fatal("Polaris absente du catalogue")
 	}
-	eph, err := api.Ephemerides(polaris, transit)
+	eph, err := Ephemerides(polaris, transit)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +118,7 @@ func TestCalculateMeridienneForPolaris(t *testing.T) {
 
 func TestMeridiennePositionAtAdvancesAlongCourse(t *testing.T) {
 	start := time.Date(2026, time.December, 2, 0, 0, 0, 0, time.UTC)
-	req := meridienneRequest{Lat: 0, Lon: 0, Course: 90, Speed: 10}
+	req := MeridienneRequest{Lat: 0, Lon: 0, Course: 90, Speed: 10}
 	got := meridiennePositionAt(req, start, start.Add(6*time.Hour))
 	if got.lat < -1e-8 || got.lat > 1e-8 || got.lon < 0.9 || got.lon > 1.1 {
 		t.Fatalf("position estimée après 60 Mn vers l'est incorrecte : %+v", got)

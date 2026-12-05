@@ -13,7 +13,7 @@ package api
 //     précision de l'ordre de la seconde d'arc ;
 //   - Lune    : série de Meeus (chap. 47, 60 termes en longitude/distance et en latitude) ;
 //   - Planètes: éléments képlériens de Standish (JPL, 1800-2050) avec temps de lumière ;
-//     précision de l'ordre de 1 à 2' pour Jupiter et Saturne (à remplacer si besoin) ;
+//     modèle approximatif pour Jupiter et Saturne, à surveiller par des références externes ;
 //   - Étoiles : catalogue J2000 + mouvement propre, précession IAU 1976, nutation (4 termes)
 //     et aberration annuelle.
 //

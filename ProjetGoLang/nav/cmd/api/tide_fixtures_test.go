@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"os"
 	"testing"
+
+	"navapi/sfa/api"
 )
 
 // TestDumpTideFixtures écrit des réponses réelles de computeTide dans le fichier
@@ -16,32 +18,32 @@ func TestDumpTideFixtures(t *testing.T) {
 	}
 	p1003, p1030 := 1003.0, 1030.0
 	h3 := 3.0
-	base := func() tideRequest {
-		return tideRequest{
-			First:  tideExtreme{Time: "06:30", Height: 5.2, Kind: "high"},
-			Second: tideExtreme{Time: "12:45", Height: 1.4, Kind: "low"},
+	base := func() api.TideRequest {
+		return api.TideRequest{
+			First:  api.TideExtreme{Time: "06:30", Height: 5.2, Kind: "high"},
+			Second: api.TideExtreme{Time: "12:45", Height: 1.4, Kind: "low"},
 		}
 	}
-	scenarios := map[string]tideRequest{}
+	scenarios := map[string]api.TideRequest{}
 	r := base()
-	r.Query = tideQuery{Mode: "time", Time: "09:00"}
+	r.Query = api.TideQuery{Mode: "time", Time: "09:00"}
 	scenarios["time_nopressure"] = r
 	r = base()
-	r.Query = tideQuery{Mode: "time", Time: "09:00"}
+	r.Query = api.TideQuery{Mode: "time", Time: "09:00"}
 	r.Pressure = &p1003
 	scenarios["time_p1003"] = r
 	r = base()
-	r.Query = tideQuery{Mode: "height", Height: &h3}
+	r.Query = api.TideQuery{Mode: "height", Height: &h3}
 	r.Pressure = &p1003
 	scenarios["height_p1003"] = r
 	r = base()
-	r.Query = tideQuery{Mode: "height", Height: &h3}
+	r.Query = api.TideQuery{Mode: "height", Height: &h3}
 	r.Pressure = &p1030
 	scenarios["height_p1030"] = r
 
 	out := map[string]any{}
 	for name, req := range scenarios {
-		resp, err := computeTide(req)
+		resp, err := api.ComputeTide(req)
 		if err != nil {
 			t.Fatalf("%s : %v", name, err)
 		}

@@ -48,12 +48,17 @@ const ROWS = [
 ];
 
 const pad2 = (n) => String(n).padStart(2, '0');
+const CLOCK_TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/;
 const isoUtc = (date, time) => {
-  if (!date || !time) return null;
+  if (!date || !time || !CLOCK_TIME_RE.test(time)) return null;
   const value = Date.parse(`${date}T${time.length === 5 ? `${time}:00` : time}Z`);
   return Number.isNaN(value) ? null : new Date(value).toISOString();
 };
 const fmtAngle = (n) => Number.isFinite(n) ? `${n.toFixed(2)}°` : '—';
+const fmtUtc = (value) => {
+  const timestamp = Date.parse(value);
+  return Number.isNaN(timestamp) ? '—' : `${new Date(timestamp).toISOString().replace('T', ' ').slice(0, 19)} UTC`;
+};
 const fmtMinutes = (n) => Number.isFinite(n) ? `${n.toFixed(2)}′` : '—';
 const fmtNm = (n) => Number.isFinite(n) ? `${n.toFixed(2)} Mn` : '—';
 export default {
@@ -71,6 +76,8 @@ function createNavAstroView(container) {
   let map;
   let calculationTimer = 0;
   let lopMode = 'local';
+  let starRequestSeq = 0;
+  let lastStarQuery = null;
 
   container.innerHTML = `
     <div class="navastro-layout">
@@ -81,7 +88,7 @@ function createNavAstroView(container) {
         </div>
         <div class="navastro-controls">
           <div class="field"><label for="navastro-date">Date UTC</label><input id="navastro-date" type="date"></div>
-          <div class="field"><label for="navastro-time">Heure UTC</label><input id="navastro-time" type="time" step="1"></div>
+          <div class="field"><label for="navastro-time">Heure UTC (24 h)</label><input id="navastro-time" type="text" placeholder="HH:MM:SS" maxlength="8" pattern="([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?"></div>
           <button type="button" class="btn secondary" id="navastro-now">Maintenant</button>
           <div class="field"><label for="navastro-ie">Erreur d’index (′)</label><input id="navastro-ie" type="number" step="any" value="0"></div>
           <div class="field"><label for="navastro-coll">Collimation (′)</label><input id="navastro-coll" type="number" step="any" value="0"></div>
@@ -104,6 +111,18 @@ function createNavAstroView(container) {
           <button type="button" class="btn secondary" id="navastro-fit">Centrer sur la position</button>
           <span class="navastro-position-status" id="navastro-position-status">Cliquez sur la carte ou saisissez les coordonnées.</span>
         </div>
+        <section class="navastro-stars" aria-labelledby="navastro-stars-title">
+          <div class="navastro-stars-heading">
+            <div>
+              <h3 id="navastro-stars-title">Étoiles recommandées · HO 249</h3>
+              <p class="note">Jusqu’à cinq étoiles, sélectionnées pour la répartition des azimuts, avec Hc entre 15° et 65° et Polaris exclue. Les Hc/Zn sont calculés aux crépuscules civils (centre du Soleil à −6°) ; l’UTC choisi sert à trouver les crépuscules les plus proches. Cela ne garantit ni un ciel assez sombre ni un éloignement suffisant du Soleil.</p>
+            </div>
+            <span class="navastro-stars-status" id="navastro-stars-status" role="status" aria-live="polite">En attente de la position et de l’UTC de référence.</span>
+          </div>
+          <div class="navastro-stars-list" id="navastro-stars-list">
+            <p class="note">Renseignez une position estimée pour afficher les étoiles.</p>
+          </div>
+        </section>
         <div class="error" id="navastro-error" hidden></div>
       </section>
 
@@ -135,6 +154,8 @@ function createNavAstroView(container) {
   const timeEl = $('#navastro-time');
   const positionStatus = $('#navastro-position-status');
   const errorEl = $('#navastro-error');
+  const starsStatus = $('#navastro-stars-status');
+  const starsList = $('#navastro-stars-list');
   const table = $('#navastro-table');
   const locationFields = {
     lat: { d: $('#navastro-lat-d'), m: $('#navastro-lat-m'), h: $('#navastro-lat-h') },
@@ -419,6 +440,7 @@ function createNavAstroView(container) {
     errorEl.hidden = !error;
     errorEl.textContent = error;
     updatePositionStatus();
+    calculateStarSuggestions(utc, position, error);
     if (!utc) {
       for (const column of columns) {
         column.seq++;
@@ -429,6 +451,114 @@ function createNavAstroView(container) {
       return;
     }
     columns.forEach((_, i) => calculateColumn(i, utc, position, error));
+  }
+
+  function renderStarList(result) {
+    starsList.replaceChildren();
+    const table = document.createElement('table');
+    table.className = 'navastro-stars-table';
+    const head = table.createTHead().insertRow();
+    for (const label of ['Moment', 'Heure UTC', 'Étoile', 'Hc approx.', 'Zn approx.']) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = label;
+      head.appendChild(th);
+    }
+    const body = table.createTBody();
+    const groups = [
+      {
+        moment: 'Crépuscule civil · matin',
+        utc: result.crepuscules.matin?.utc,
+        etoiles: result.crepuscules.matin?.etoiles,
+      },
+      {
+        moment: 'Crépuscule civil · soir',
+        utc: result.crepuscules.soir?.utc,
+        etoiles: result.crepuscules.soir?.etoiles,
+      },
+    ];
+    for (const group of groups) {
+      if (!group.utc) {
+        const row = body.insertRow();
+        row.insertCell().textContent = group.moment;
+        row.insertCell().textContent = '—';
+        const message = row.insertCell();
+        message.colSpan = 3;
+        message.textContent = group.etoiles === undefined
+          ? 'Aucun passage à −6° détecté à cette position.'
+          : 'Aucune étoile dans la plage Hc 15°–65°.';
+        continue;
+      }
+      if (group.etoiles.length === 0) {
+        const row = body.insertRow();
+        row.insertCell().textContent = group.moment;
+        row.insertCell().textContent = fmtUtc(group.utc);
+        const message = row.insertCell();
+        message.colSpan = 3;
+        message.textContent = 'Aucune étoile dans la plage Hc 15°–65°.';
+        continue;
+      }
+      for (const etoile of group.etoiles) {
+        const row = body.insertRow();
+        row.insertCell().textContent = group.moment;
+        row.insertCell().textContent = fmtUtc(group.utc);
+        const name = row.insertCell();
+        name.textContent = `${etoile.corps.nom}${etoile.corps.designation ? ` · ${etoile.corps.designation}` : ''}`;
+        row.insertCell().textContent = fmtAngle(etoile.hc);
+        row.insertCell().textContent = fmtAngle(etoile.zn);
+      }
+    }
+    starsList.appendChild(table);
+  }
+
+  async function calculateStarSuggestions(utc, position, positionError) {
+    if (!utc || !position || positionError) {
+      starRequestSeq++;
+      lastStarQuery = null;
+      starsList.replaceChildren();
+      const message = document.createElement('p');
+      message.className = 'note';
+      message.textContent = !utc
+        ? 'Renseignez une date et une heure UTC valides.'
+        : positionError || 'Renseignez une position estimée pour afficher les étoiles.';
+      starsList.appendChild(message);
+      starsStatus.textContent = 'En attente de la position et de l’UTC de référence.';
+      return;
+    }
+
+    const query = `${utc}|${position.lat}|${position.lon}`;
+    if (query === lastStarQuery) return;
+    lastStarQuery = query;
+    const seq = ++starRequestSeq;
+    starsStatus.textContent = 'Recherche des étoiles…';
+    starsList.replaceChildren();
+
+    try {
+      const result = await postJSON('/api/astro/etoiles-ho249', {
+        lat: position.lat,
+        lon: position.lon,
+        utc,
+      });
+      if (seq !== starRequestSeq) return;
+      if (!result.crepuscules || !['matin', 'soir'].every((key) => (
+        result.crepuscules[key] === null || (
+          Array.isArray(result.crepuscules[key]?.etoiles) && result.crepuscules[key].etoiles.length <= 5
+        )
+      ))) {
+        throw new Error('Réponse incomplète du service des crépuscules civils.');
+      }
+      renderStarList(result);
+      const count = (event, period) => event ? `${event.etoiles.length} au ${period}` : `aucun crépuscule ${period}`;
+      starsStatus.textContent = `${count(result.crepuscules.matin, 'matin')} · ${count(result.crepuscules.soir, 'soir')}`;
+    } catch (error) {
+      if (seq !== starRequestSeq) return;
+      lastStarQuery = null;
+      starsStatus.textContent = 'La recherche des étoiles a échoué.';
+      const message = document.createElement('p');
+      message.className = 'error';
+      message.textContent = error.message;
+      starsList.replaceChildren(message);
+    }
   }
 
   function destination(lat, lon, bearing, angularDistance) {
